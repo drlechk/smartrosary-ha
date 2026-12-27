@@ -1,0 +1,32 @@
+@font-face{font-family:Manrope;src:url(assets/manrope.woff2);font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#112f4f;--blue:#065aa8;--line:#d5e0ec;--paper:white;--sky:url(assets/sky.svg);--back:#f6f9fc}
+[data-theme=dark]{color-scheme:dark;--ink:#e7f2fe;--blue:#8bcfff;--line:#344a60;--paper:#152435;--sky:url(assets/night.svg);--back:#0e1926}
+body{margin:0;font:16px/1.65 Manrope,system-ui;background:var(--back);color:var(--ink)}
+section,header,footer{width:min(1120px,91%);margin:auto}
+header,footer,header a,strong{display:flex;align-items:center;gap:10px}
+header,footer{padding:18px 0;justify-content:space-between}
+header a{margin-right:auto;color:inherit;font-size:19px}
+button,select{font:inherit;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;color:inherit;cursor:pointer}
+button{width:44px}
+a{color:var(--blue);text-decoration:none;font-weight:750}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.sky{background:var(--back) var(--sky) center/cover}
+.sky section{display:grid;align-items:center;grid-template-columns:0.93fr 1.15fr;gap:4%}
+section{padding:clamp(28px,5vw,70px) 0;border-bottom:1px solid var(--line)}
+h1,h2{font:normal clamp(40px,5.1vw,68px)/1.07 Baskerville,Georgia,serif;letter-spacing:-.03em;margin:20px 0;text-wrap:balance}
+h2{font-size:clamp(31px,4vw,47px);margin-top:0}
+h3{font-size:22px;line-height:1.28;margin:10px 0 0}
+#preview img,.example img{display:block;width:100%;height:auto;border-radius:14px;cursor:zoom-in}
+#preview img{box-shadow:0 12px 35px #061d3a38}
+.button{display:inline-block;background:var(--blue);color:var(--paper);padding:11px 15px;border-radius:12px;margin:6px 12px 6px 0}
+ol,.cards{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+li,article{background:var(--paper);border-radius:20px;border:1px solid var(--line);padding:22px;box-shadow:0 6px 22px #05254809}
+li{list-style-position:inside}
+b,li::marker{font-weight:bold;color:var(--blue)}
+article{display:flex;align-items:start;flex-direction:column;scroll-margin:20px}
+article p{margin-bottom:auto;padding-bottom:22px}
+.example{width:100%;margin-bottom:20px}
+.example img{aspect-ratio:1.25;object-fit:contain;background:var(--back);border:1px solid var(--line)}
+section>p{max-width:84ch}
+@media(max-width:850px){.cards,ol,.sky section{grid-template-columns:1fr;gap:20px}.example img{aspect-ratio:auto}select{max-width:25vw}header a{font-size:14px;gap:4px}header{gap:4px}}
