@@ -134,11 +134,11 @@
       "intention_status": {
         "name": "Intención de hoy",
         "state": {
-          "matched": "Registro coincidente",
-          "unconfirmed": "Sin coincidencias",
-          "ambiguous": "Ambiguo",
+          "matched": "Hoy se rezó una decena coincidente",
+          "unconfirmed": "Hoy aún no consta una decena coincidente",
+          "ambiguous": "No se puede identificar la intención",
           "inactive": "Sin intención activa",
-          "unavailable_data": "Faltan datos"
+          "unavailable_data": "Historial de oración no disponible"
         }
       }
     },

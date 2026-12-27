@@ -14,6 +14,8 @@ https://github.com/drlechk/smartrosary-ha
 
 ## Deutsch
 
+Die Karte zeigt den Titel des aktiven Anliegens und den Stand des letzten Abrufs. Wer die Entität sehen kann, sieht auch den Titel.
+
 1. Du brauchst Home Assistant ab 2026.12, Bluetooth mit aktiver Verbindung oder einen passenden Proxy und einen Rosary mit App-Kopplung. Getestetes Protokoll der Firmware 2.20.
 2. Öffne HACS → ⋮ → Benutzerdefinierte Repositories. Füge die Adresse oben als **Integration** hinzu. Lade **Smart Rosary** herunter und starte Home Assistant neu.
 3. Schalte den Rosary ein und trenne andere Bluetooth-Verbindungen. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Smart Rosary**. Wähle dein Gerät, bestätige und tippe am Rosary auf **Erlauben**. Die Kopplung belegt einen von vier App-Plätzen.
@@ -25,6 +27,8 @@ https://github.com/drlechk/smartrosary-ha
 Wähle **Letzter Abruf** und z. B. 20 Uhr. Home Assistant meldet, wenn heute Daten fehlen oder beim letzten Abruf kein passendes Gesätz vorlag. Ohne aktiven Zeitplan oder bei passendem Eintrag bleibt es still, sofern heute Daten vorliegen. Die Karte zeigt den letzten Stand. Optional kannst du bei den weiteren Aktionen einen eingerichteten Echo mit der Nachricht `{{ reminder }}` auswählen. Die Firmware speichert keine Anliegen-ID. Ein passender Eintrag ist ein Hinweis anhand von Tag, Geheimnis, Gesätz und Anliegen-Markierung. Mehrdeutige Zuordnungen oder fehlende Daten lösen eine Prüfmeldung aus.
 
 ## English
+
+The card shows the active intention title and last sync status. Anyone with access to the entity can see the title.
 
 1. Use Home Assistant 2026.12 or newer, a Bluetooth adapter or proxy supporting active connections and a rosary with app pairing. The simulated protocol matches firmware 2.20.
 2. Open HACS → ⋮ → Custom repositories. Add the URL above as an **Integration**. Download **Smart Rosary** and restart Home Assistant.
@@ -38,6 +42,8 @@ Select **Last sync** and a time such as 20:00. Home Assistant reports missing da
 
 ## Polski
 
+Karta pokazuje tytuł aktywnej intencji i ostatni stan. Tytuł widzą osoby mające dostęp do encji.
+
 1. Potrzebujesz Home Assistant 2026.12 lub nowszego, adaptera Bluetooth lub proxy obsługującego aktywne połączenia i różańca z parowaniem aplikacji. Symulacja obejmuje protokół 2.20.
 2. W HACS → ⋮ → Repozytoria niestandardowe dodaj powyższy adres jako **Integrację**. Pobierz **Smart Rosary** i uruchom ponownie Home Assistant.
 3. Włącz różaniec i rozłącz pozostałe połączenia Bluetooth. Wybierz **Ustawienia → Urządzenia i usługi → Dodaj integrację → Smart Rosary**. Wskaż urządzenie, potwierdź i dotknij **Zezwól** na różańcu. Zajmie to jedno z czterech miejsc.
@@ -49,6 +55,8 @@ Select **Last sync** and a time such as 20:00. Home Assistant reports missing da
 Wybierz **Ostatni odczyt** i np. 20:00. Home Assistant powiadomi o braku odczytu dzisiaj lub pasującej dziesiątki. Karta pokazuje ostatni odczyt. Możesz wysłać `{{ reminder }}` do skonfigurowanego Echo. Historia nie zawiera identyfikatora intencji. Dopasowanie opiera się na dniu, tajemnicy, dziesiątce i znaczniku intencji. Niepewność powoduje prośbę o sprawdzenie.
 
 ## Français
+
+La carte affiche le titre de l’intention active et le dernier état. Les personnes ayant accès à l’entité voient aussi le titre.
 
 1. Prévoyez Home Assistant 2026.12 ou ultérieur, un adaptateur ou proxy Bluetooth acceptant les connexions actives et un chapelet compatible avec le jumelage d’applications. Le protocole simulé est celui de la version 2.20.
 2. Dans HACS → ⋮ → Dépôts personnalisés, ajoutez l’adresse ci-dessus comme **Intégration**. Téléchargez **Smart Rosary** et redémarrez Home Assistant.
@@ -62,6 +70,8 @@ Choisissez **Dernier relevé** et par exemple 20 h. Home Assistant signale une a
 
 ## Español
 
+La tarjeta muestra el título de la intención activa y el último estado. Quien tenga acceso a la entidad podrá leer el título.
+
 1. Necesitas Home Assistant 2026.12 o posterior, un adaptador o proxy Bluetooth con conexiones activas y un rosario con vinculación de aplicaciones. La simulación utiliza el protocolo 2.20.
 2. En HACS → ⋮ → Repositorios personalizados, añade la dirección anterior como **Integración**. Descarga **Smart Rosary** y reinicia Home Assistant.
 3. Enciende el rosario y cierra las demás conexiones Bluetooth. Ve a **Ajustes → Dispositivos y servicios → Añadir integración → Smart Rosary**. Elige el dispositivo, confirma y pulsa **Permitir** en el rosario. Se ocupa una de las cuatro plazas.
@@ -73,6 +83,8 @@ Choisissez **Dernier relevé** et par exemple 20 h. Home Assistant signale une a
 Selecciona **Última lectura** y por ejemplo las 20:00. Home Assistant avisa si faltan datos de hoy o una decena coincidente. La tarjeta muestra la última lectura. Puedes enviar `{{ reminder }}` a un Echo configurado. El historial no incluye el identificador de la intención. Se comparan el día, misterio, decena y marca de intención. Si hay dudas se solicita una comprobación.
 
 ## Português
+
+O cartão mostra o título da intenção ativa e o último estado. Quem tiver acesso à entidade pode ler o título.
 
 1. Usa o Home Assistant 2026.12 ou posterior, um adaptador ou proxy Bluetooth com ligações ativas e um terço com emparelhamento de aplicações. A simulação usa o protocolo 2.20.
 2. Em HACS → ⋮ → Repositórios personalizados, adiciona o endereço acima como **Integração**. Transfere o **Smart Rosary** e reinicia o Home Assistant.
@@ -86,10 +98,10 @@ Seleciona **Última leitura** e por exemplo as 20:00. O Home Assistant avisa se 
 
 ## Technical notes
 
-This is a community custom integration with a bundled Lovelace card. For manual installation copy `custom_components/smartrosary` into the corresponding Home Assistant config directory and restart. The card registers automatically as `custom:smartrosary-card`. Its entity is the timestamp sensor with a `smartrosary` attribute. The other sensors remain available to native cards and automations.
+On Home Assistant 2026.12, use Settings → Marketplace for the custom repository. This is a community custom integration with a bundled Lovelace card. For manual installation copy `custom_components/smartrosary` into the corresponding Home Assistant config directory and restart. The card registers automatically as `custom:smartrosary-card`. Its entity is the timestamp sensor with a `smartrosary` attribute. The other sensors remain available to native cards and automations.
 
-Pairing requires physical approval. A random grant is stored in the config entry. Subsequent connections only check the existing grant. Removing an entry deletes the stored snapshot. Revoke its pairing slot on the rosary too. The integration does not reset counters or write settings. Individual history records are reduced in memory to daily counts in the Home Assistant time zone. The schedule reader uses the read cursor and skips descriptions. Text returned with metadata is discarded. History entries have no stable intention ID, and edits made after prayer can affect attribution. A successful read confirms a transfer, not a particular power-on time. Compact or older firmware may omit fields. A total can differ from the history chart because the chart counts entries, including individual decades. The last successful sync time identifies the snapshot. Radio dropouts and another client holding the device can resemble a power cycle.
+Pairing requires physical approval. A random grant is stored in the config entry. Subsequent connections only check the existing grant. Removing an entry deletes the stored snapshot. Revoke its pairing slot on the rosary too. The integration does not reset counters or write settings. Individual history records are reduced in memory to daily counts in the Home Assistant time zone. The schedule reader uses the read cursor and skips descriptions. Only the current title stays in the private local snapshot. Its separate entity attribute is excluded from recording. Anyone with access to this entity can see the title. Public screenshots omit that attribute. History entries have no stable intention ID, and edits made after prayer can affect attribution. A successful read confirms a transfer, not a particular power-on time. Compact or older firmware may omit fields. A total can differ from the history chart because the chart counts entries, including individual decades. The last successful sync time identifies the snapshot. Radio dropouts and another client holding the device can resemble a power cycle.
 
-Prayer history is personal. Share dashboards only with the household members who agreed to share their data. Protect Home Assistant backups and the recorder database. The example uses simulated data. Firmware 2.20 was observed synchronizing on a real device with 0.1.0. The new scheduler and configurable intervals still need a live check. The blueprint defaults to German. Its three messages can be customized during import. Each rosary needs its own automation. The reminder reports the saved state, including when a later prayer has not synced yet.
+Prayer history is personal. Share dashboards only with the household members who agreed to share their data. Protect Home Assistant backups and the recorder database. The example uses simulated data. Firmware 2.20 was observed synchronizing on a real device with 0.1.0. The scheduler, minute interval and retained pairing were also verified with firmware 2.20 after a Core restart. The blueprint defaults to German. Its three messages can be customized during import. Each rosary needs its own automation. The reminder reports the saved state, including when a later prayer has not synced yet.
 
 Run `python -m pip install -r requirements-test.txt` under Python 3.14 and `python -m pytest -q`. For the card install Playwright for Node and Chromium and run `node tests/card.cjs`. Smart Rosary branding and code follow the [project license](LICENSE). Home Assistant and its [logo](https://github.com/home-assistant/assets/tree/master/logo) belong to the Open Home Foundation.

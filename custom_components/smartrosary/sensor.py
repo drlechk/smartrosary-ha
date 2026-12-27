@@ -53,6 +53,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class RosarySensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset({"intention_title"})
 
     def __init__(self, entry, key):
         super().__init__(entry.runtime_data)
@@ -149,5 +150,7 @@ class RosarySensor(CoordinatorEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         if self.key == "last_sync":
-            return {"smartrosary": self.coordinator.data}
+            snapshot = dict(self.coordinator.data)
+            title = snapshot.pop("intention_title", None)
+            return {"smartrosary": snapshot, "intention_title": title}
         return None

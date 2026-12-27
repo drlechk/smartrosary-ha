@@ -134,11 +134,11 @@
       "intention_status": {
         "name": "Intention du jour",
         "state": {
-          "matched": "Entrée correspondante",
-          "unconfirmed": "Aucune entrée correspondante",
-          "ambiguous": "Ambigu",
+          "matched": "Une dizaine correspondante a été priée aujourd’hui",
+          "unconfirmed": "Aucune dizaine correspondante aujourd’hui",
+          "ambiguous": "Intention non identifiée",
           "inactive": "Aucune intention active",
-          "unavailable_data": "Données manquantes"
+          "unavailable_data": "Historique de prière indisponible"
         }
       }
     },

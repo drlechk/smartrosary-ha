@@ -21,7 +21,7 @@ CARD = "/smartrosary/smartrosary-card.js"
 
 async def register_card(hass):
     """Keep the bundled card discoverable in the standard Lovelace card picker."""
-    url = CARD + "?v=0.2.0"
+    url = CARD + "?v=0.2.1"
     lovelace = hass.data.get(LOVELACE_DATA)
     if not lovelace or lovelace.resource_mode != "storage":
         frontend.add_extra_js_url(hass, url)

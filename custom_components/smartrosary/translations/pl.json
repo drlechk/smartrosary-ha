@@ -134,11 +134,11 @@
       "intention_status": {
         "name": "Dzisiejsza intencja",
         "state": {
-          "matched": "Pasujący wpis",
-          "unconfirmed": "Brak pasującego wpisu",
-          "ambiguous": "Niejednoznaczne",
+          "matched": "Dziś odmówiono pasującą dziesiątkę",
+          "unconfirmed": "Brak pasującej dziesiątki z dzisiaj",
+          "ambiguous": "Nie można ustalić intencji",
           "inactive": "Brak aktywnej intencji",
-          "unavailable_data": "Brak danych"
+          "unavailable_data": "Historia modlitwy niedostępna"
         }
       }
     },

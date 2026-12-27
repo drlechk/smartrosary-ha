@@ -15,6 +15,7 @@ const words = {
  const browser=await chromium.launch();
  try {
   const page=await browser.newPage({viewport:{width:1258,height:700},deviceScaleFactor:1.5,timezoneId:'Europe/Berlin'});
+  await page.clock.setFixedTime(new Date('2026-12-27T18:42:00Z'));
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   await page.route('**/*',route=>{
@@ -79,6 +80,13 @@ const words = {
     document.body.replaceChildren(card);
     card.setConfig({entity:'sensor.demo_0',name:'<img onerror=alert()>'});
     card.hass=demo;
+    const title='<img src=x> · Sample';
+    const original=demo.states['sensor.demo_0'];
+    const setState=(last_sync)=>{card.hass={...demo,states:{...demo.states,'sensor.demo_0':{...original,attributes:{intention_title:title,smartrosary:{...original.attributes.smartrosary,last_sync}}}}}};
+    setState('2026-12-27T18:25:00Z');
+    if(card.shadowRoot.querySelector('.intention').textContent!==title||card.shadowRoot.querySelector('.status').textContent.includes('#'))throw Error('Missing local title');
+    setState('2026-12-26T18:25:00Z');
+    if(!card.shadowRoot.querySelector('.intention').hidden||card.shadowRoot.querySelector('.intention').textContent)throw Error('Stale title');
     const editor=C.getConfigElement();
     editor.hass=demo;
     editor.setConfig(C.getStubConfig(demo));

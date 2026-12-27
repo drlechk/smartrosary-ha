@@ -134,11 +134,11 @@
       "intention_status": {
         "name": "Heutiges Anliegen",
         "state": {
-          "matched": "Passender Eintrag",
-          "unconfirmed": "Kein passender Eintrag",
-          "ambiguous": "Nicht eindeutig",
+          "matched": "Heute ein passendes Gesätz gebetet",
+          "unconfirmed": "Heute noch kein passendes Gesätz erfasst",
+          "ambiguous": "Anliegen nicht eindeutig zuordenbar",
           "inactive": "Kein aktives Anliegen",
-          "unavailable_data": "Daten fehlen"
+          "unavailable_data": "Gebetsverlauf nicht verfügbar"
         }
       }
     },

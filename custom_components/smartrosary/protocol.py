@@ -75,7 +75,7 @@ async def read_json(client, characteristic):
 
 async def command(client, name):
     """Only request public status, never write preferences or touch input."""
-    if name not in ("device.status.get", "sd.get"):
+    if name not in ("device.status.get", "sd.get", "state.get"):
         raise ValueError
     if not all(client.services.get_characteristic(c) for c in (CTRL, UI)):
         return {}
@@ -131,10 +131,14 @@ def summarize(payload, now):
     """Use the same calendar as the Dashboard. Keep no individual events."""
     days = Counter()
     latest = 0
+    decade = {}
     for timestamp, flags in struct.iter_unpack("<IB", payload):
         if flags & 2 or not 1577836800 <= timestamp <= now.timestamp():
             continue
         latest = max(timestamp, latest)
+        mystery, part = flags >> 5, (flags >> 2) & 7
+        if 1 <= mystery <= 4 and 1 <= part <= 5 and timestamp >= decade.get("at", 0):
+            decade = {"at": timestamp, "group": SETS[mystery - 1], "part": part}
         days[datetime.fromtimestamp(timestamp, now.tzinfo).date()] += 1
     today = now.date()
     day = today if today in days else today - timedelta(days=1)
@@ -149,6 +153,7 @@ def summarize(payload, now):
         },
         "streak": streak,
         "last_prayer": latest or None,
+        "completed_decade": decade or None,
     }
 
 
@@ -289,12 +294,13 @@ async def read_schedule(client, records, now):
     total = count(meta.get("count"))
     if total is None or total > 32 or type(meta.get("auto")) is not bool:
         raise BadData
+    selected_title = ""
     slots = []
     if meta["auto"] and total:
         if not meta.get("present") or not client.services.get_characteristic(ENTRY):
             raise BadData
         for index in range(total):
-            # Read cursor only. Skip descriptions and discard returned titles.
+            # Read cursor only. Skip descriptions and only retain the active title.
             await client.write_gatt_char(
                 ENTRY, struct.pack("<HH", index, 65535), response=True
             )
@@ -302,8 +308,29 @@ async def read_schedule(client, records, now):
             slot = tuple(count(data.get(k)) for k in ("start", "end", "set", "part"))
             if not data.get("present") or data.get("index") != index or None in slot:
                 raise BadData
+            if index == meta.get("selected") and isinstance(data.get("title"), str):
+                selected_title = data["title"].strip()[:128]
             slots.append(slot)
-    return schedule_status(meta, slots, records, now)
+    result = schedule_status(meta, slots, records, now)
+    if selected_title and "active_slot" in result:
+        result["intention_title"] = selected_title
+    return result
+
+
+def prayer_state(reply):
+    """Report only a prayer currently observed in progress, never a menu selection."""
+    flags = fields(fields(reply.get("state")).get("flags"))
+    if flags.get("session_active") is False:
+        return {"active_mystery": "idle"}
+    if flags.get("session_active") is not True:
+        return {}
+    kind, part = count(flags.get("mystery_pos")), count(flags.get("mystery_part"))
+    if kind not in range(1, 5) or flags.get("rosary_type") == "peace":
+        return {}
+    return {
+        "active_mystery": SETS[kind - 1],
+        "active_part": part if part in range(1, 6) else 0,
+    }
 
 
 async def collect(client):
@@ -317,6 +344,10 @@ async def collect(client):
     status = await command(client, "device.status.get")
     sd = await command(client, "sd.get") if status.get("sd") == 1 else {}
     data = snapshot(settings, stats, parts, status, sd)
+    try:
+        data.update(prayer_state(await command(client, "state.get")))
+    except (BleakError, TimeoutError, BadData):
+        pass
     records = None
     if all(client.services.get_characteristic(c) for c in (H_CTRL, H_DATA, H_STATUS)):
         try:

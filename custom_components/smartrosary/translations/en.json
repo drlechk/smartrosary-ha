@@ -134,11 +134,11 @@
       "intention_status": {
         "name": "Today’s intention",
         "state": {
-          "matched": "Matching entry",
-          "unconfirmed": "No matching entry",
-          "ambiguous": "Ambiguous",
+          "matched": "A matching decade was prayed today",
+          "unconfirmed": "No matching decade recorded today",
+          "ambiguous": "Intention could not be identified",
           "inactive": "No active intention",
-          "unavailable_data": "Missing data"
+          "unavailable_data": "Prayer history unavailable"
         }
       }
     },

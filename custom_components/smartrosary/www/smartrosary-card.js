@@ -9,46 +9,52 @@ const texts = {
 const labels = hass => texts[hass?.language?.split('-')[0]] || texts.en;
 const progress = {
   "de": {
-    "matched": "Passender Eintrag",
-    "unconfirmed": "Kein passender Eintrag",
-    "ambiguous": "Nicht eindeutig",
+    "matched": "Heute ein passendes Gesätz gebetet",
+    "unconfirmed": "Heute noch kein passendes Gesätz erfasst",
+    "ambiguous": "Anliegen nicht eindeutig zuordenbar",
     "inactive": "Kein aktives Anliegen",
-    "unavailable_data": "Daten fehlen"
+    "unavailable_data": "Gebetsverlauf nicht verfügbar",
+    "stale": "Heute noch kein Abruf"
   },
   "en": {
-    "matched": "Matching entry",
-    "unconfirmed": "No matching entry",
-    "ambiguous": "Ambiguous",
+    "matched": "A matching decade was prayed today",
+    "unconfirmed": "No matching decade recorded today",
+    "ambiguous": "Intention could not be identified",
     "inactive": "No active intention",
-    "unavailable_data": "Missing data"
-  },
-  "fr": {
-    "matched": "Entrée correspondante",
-    "unconfirmed": "Aucune entrée correspondante",
-    "ambiguous": "Ambigu",
-    "inactive": "Aucune intention active",
-    "unavailable_data": "Données manquantes"
-  },
-  "pl": {
-    "matched": "Pasujący wpis",
-    "unconfirmed": "Brak pasującego wpisu",
-    "ambiguous": "Niejednoznaczne",
-    "inactive": "Brak aktywnej intencji",
-    "unavailable_data": "Brak danych"
-  },
-  "pt": {
-    "matched": "Registo correspondente",
-    "unconfirmed": "Sem registo correspondente",
-    "ambiguous": "Ambíguo",
-    "inactive": "Sem intenção ativa",
-    "unavailable_data": "Faltam dados"
+    "unavailable_data": "Prayer history unavailable",
+    "stale": "No sync yet today"
   },
   "es": {
-    "matched": "Registro coincidente",
-    "unconfirmed": "Sin coincidencias",
-    "ambiguous": "Ambiguo",
+    "matched": "Hoy se rezó una decena coincidente",
+    "unconfirmed": "Hoy aún no consta una decena coincidente",
+    "ambiguous": "No se puede identificar la intención",
     "inactive": "Sin intención activa",
-    "unavailable_data": "Faltan datos"
+    "unavailable_data": "Historial de oración no disponible",
+    "stale": "Sin lectura de hoy"
+  },
+  "fr": {
+    "matched": "Une dizaine correspondante a été priée aujourd’hui",
+    "unconfirmed": "Aucune dizaine correspondante aujourd’hui",
+    "ambiguous": "Intention non identifiée",
+    "inactive": "Aucune intention active",
+    "unavailable_data": "Historique de prière indisponible",
+    "stale": "Pas de relevé aujourd’hui"
+  },
+  "pl": {
+    "matched": "Dziś odmówiono pasującą dziesiątkę",
+    "unconfirmed": "Brak pasującej dziesiątki z dzisiaj",
+    "ambiguous": "Nie można ustalić intencji",
+    "inactive": "Brak aktywnej intencji",
+    "unavailable_data": "Historia modlitwy niedostępna",
+    "stale": "Brak odczytu z dzisiaj"
+  },
+  "pt": {
+    "matched": "Hoje foi rezada uma dezena correspondente",
+    "unconfirmed": "Hoje ainda não há dezena correspondente",
+    "ambiguous": "Não foi possível identificar a intenção",
+    "inactive": "Sem intenção ativa",
+    "unavailable_data": "Histórico indisponível",
+    "stale": "Sem leitura de hoje"
   }
 };
 function title(hass,state){
@@ -71,6 +77,8 @@ class SmartRosaryCard extends HTMLElement {
       header,footer,.row{display:flex;align-items:center;gap:12px}
       .name{flex:1;min-width:0}strong,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       strong{font-size:20px;line-height:1.35}small,footer,.tick{font-size:12px;color:var(--secondary-text-color);line-height:1.45}
+      .intention{font-weight:600;color:var(--primary-text-color);white-space:normal;overflow-wrap:anywhere}
+      .status{white-space:normal;overflow-wrap:anywhere}
       .battery{display:flex;align-items:center;gap:6px;color:var(--primary-text-color);font-size:14px;font-weight:600}
       .cell{width:20px;height:10px;border:1.6px solid currentColor;border-radius:3px;padding:2px;box-sizing:content-box}
       .cell i{display:block;height:100%;background:#35b692;border-radius:1px}
@@ -88,7 +96,7 @@ class SmartRosaryCard extends HTMLElement {
       @container(max-width:305px){.totals div{padding:9px 5px}.totals{gap:4px}small{font-size:11px}strong{font-size:17px}}
       </style>
       <ha-card><header><img src="/smartrosary/rosary.svg" alt="" width="44" height="44">
-      <div class="name"><strong></strong><small>Smart Rosary</small></div>
+      <div class="name"><strong></strong><small class="intention" hidden></small><small class="status">Smart Rosary</small></div>
       <div class="battery"><span class="cell"><i></i></span><span></span></div></header>
       <div class="totals"><div><b></b><small></small></div><div><b></b><small></small></div><div><b></b><small></small></div></div>
       <div class="meta"><small></small><small></small></div><div class="week"></div>
@@ -98,15 +106,24 @@ class SmartRosaryCard extends HTMLElement {
     this.home=hass;
     const state=hass.states[this.config?.entity];
     const deviceName=title(hass,state);
-    if(this.previous===state && this.language===hass.language && this.deviceName===deviceName)return;
+    const day=new Intl.DateTimeFormat('sv-SE',{timeZone:hass.config?.time_zone});
+    const today=day.format(new Date());
+    if(this.previous===state && this.language===hass.language && this.deviceName===deviceName && this.today===today)return;
+    this.today=today;
     this.deviceName=deviceName;
     this.previous=state;this.language=hass.language;
     const d=state?.attributes.smartrosary||{}, t=labels(hass);
     const q=s=>this.shadowRoot.querySelector(s);
     const num=v=>v==null?'–':v.toLocaleString(hass.language);
     q('strong').textContent=this.config?.name||deviceName;
-    const note=(progress[hass.language?.split('-')[0]]||progress.en)[d.intention_status];
-    q('.name small').textContent=note && d.intention_status!=='inactive' ? (d.active_slot?'#'+d.active_slot+' · ':'')+note : 'Smart Rosary'+(d.fwVersion?' · '+d.fwVersion:'');
+    const last=d.last_sync && new Date(d.last_sync);
+    const fresh=last && day.format(last)===today;
+    const words=progress[hass.language?.split('-')[0]]||progress.en;
+    const note=fresh ? words[d.intention_status] : words.stale;
+    const intention=fresh && d.active_slot ? state?.attributes.intention_title : null;
+    q('.intention').hidden=!intention;
+    q('.intention').textContent=intention||'';
+    q('.status').textContent=note && (!fresh || d.intention_status!=='inactive') ? note : 'Smart Rosary'+(d.fwVersion?' · '+d.fwVersion:'');
     q('.battery').hidden=d.soc==null;
     q('.cell i').style.width=d.soc+'%';
     q('.battery span:last-child').textContent=(d.charging?'⚡ ':'')+num(d.soc)+' %';
@@ -134,7 +151,6 @@ class SmartRosaryCard extends HTMLElement {
         q('.week').append(item);
       }
     }
-    const last=d.last_sync && new Date(d.last_sync);
     const status={revoked:t[6],reading:t[9],retry:t[10],unsupported:t[11]};
     q('footer span').textContent=status[d.sync]||(last?t[4]:t[5]);
     q('footer span:last-child').textContent=last?last.toLocaleString(hass.language,{dateStyle:'short',timeStyle:'short'}):'';

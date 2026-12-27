@@ -134,11 +134,11 @@
       "intention_status": {
         "name": "Intenção de hoje",
         "state": {
-          "matched": "Registo correspondente",
-          "unconfirmed": "Sem registo correspondente",
-          "ambiguous": "Ambíguo",
+          "matched": "Hoje foi rezada uma dezena correspondente",
+          "unconfirmed": "Hoje ainda não há dezena correspondente",
+          "ambiguous": "Não foi possível identificar a intenção",
           "inactive": "Sem intenção ativa",
-          "unavailable_data": "Faltam dados"
+          "unavailable_data": "Histórico indisponível"
         }
       }
     },

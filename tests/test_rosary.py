@@ -64,9 +64,16 @@ class Radio:
         elif c == p.CTRL:
             assert data[0] == 112
             cmd = json.loads(data[1:])["cmd"]
-            assert cmd in ("device.status.get", "sd.get")
+            assert cmd in ("device.status.get", "sd.get", "state.get")
             self.packets[p.UI] = {
                 "cmd": cmd,
+                "state": {
+                    "flags": {
+                        "session_active": True,
+                        "mystery_pos": 2,
+                        "mystery_part": 3,
+                    }
+                },
                 "ok": True,
                 "soc": 76,
                 "sd": 1,
@@ -98,6 +105,7 @@ async def test_pair_read_revoke(monkeypatch):
     radio.is_connected = True
     snapshot = await p.exchange(None, bytes(16))
     assert radio.writes[1] == (p.PAIR, 5) and radio.writes[-1] == (p.H_CTRL, 115)
+    assert snapshot["active_mystery"] == "luminous" and snapshot["active_part"] == 3
     assert snapshot["sd_free"] == 8000 and snapshot["soc"] == 76
     assert snapshot["totalRosaryMs"] == 120000 and snapshot["mystery"] == "joyful"
     assert "private" not in repr(snapshot) and not radio.is_connected
@@ -296,7 +304,8 @@ async def test_scheduler():
     data = {
         "present": True,
         "index": 0,
-        "title": "sensitive",
+        "title": "Sample title",
+        "desc": "sensitive",
         "start": slot[0],
         "end": 0,
         "set": 2,
@@ -308,6 +317,7 @@ async def test_scheduler():
     result = await p.read_schedule(client, match, now)
     assert result["active_slot"] == 1 and result["intention_status"] == "matched"
     assert "sensitive" not in repr(result)
+    assert result["intention_title"] == "Sample title"
     client.write_gatt_char.assert_awaited_once_with(
         p.ENTRY, b"\x00\x00\xff\xff", response=True
     )
@@ -373,4 +383,34 @@ async def test_card_registration(tmp_path):
     await register_card(hass)
     await register_card(hass)
     (updated,) = resources.async_items()
-    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.0")
+    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.1")
+
+
+def test_prayer_state_and_completed():
+    def active(value, kind=1, part=4):
+        return p.prayer_state(
+            {
+                "state": {
+                    "flags": {
+                        "session_active": value,
+                        "mystery_pos": kind,
+                        "mystery_part": part,
+                    }
+                }
+            }
+        )
+
+    assert active(False) == {"active_mystery": "idle"}
+    assert active(None) == active(1) == active(True, 6) == {}
+    assert active(True, 3, 5) == {"active_mystery": "sorrowful", "active_part": 5}
+    now = datetime(2026, 12, 25, 11, tzinfo=UTC)
+    end = int(now.timestamp())
+    data = b"".join(
+        struct.pack("<IB", end - delta, flag)
+        for delta, flag in [(100, 36), (5, 81), (0, 43), (1, 160)]
+    )
+    assert p.summarize(data, now)["completed_decade"] == {
+        "at": end - 5,
+        "group": "luminous",
+        "part": 4,
+    }
