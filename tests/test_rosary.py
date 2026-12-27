@@ -396,7 +396,7 @@ async def test_card_registration(tmp_path):
     await register_card(hass)
     await register_card(hass)
     (updated,) = resources.async_items()
-    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.2")
+    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.3")
 
 
 def test_prayer_state_and_completed():

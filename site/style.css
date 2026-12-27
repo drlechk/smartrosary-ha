@@ -30,3 +30,8 @@ article p{margin-bottom:auto;padding-bottom:22px}
 .example img{aspect-ratio:1.25;object-fit:contain;background:var(--back);border:1px solid var(--line)}
 section>p{max-width:84ch}
 @media(max-width:850px){.cards,ol,.sky section{grid-template-columns:1fr;gap:20px}.example img{aspect-ratio:auto}select{max-width:25vw}header a{font-size:14px;gap:4px}header{gap:4px}}
+#views{display:grid;grid-template-columns:1.15fr 1fr;gap:40px}
+.demo{min-width:0;--ha-card-background:var(--paper);--primary-text-color:var(--ink);--secondary-text-color:var(--ink);--primary-color:var(--blue);--divider-color:var(--line)}
+.demo label{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#view{max-width:70%}
+@media(max-width:850px){#views{grid-template-columns:1fr;gap:20px}}

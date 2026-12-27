@@ -151,17 +151,22 @@ class SmartRosaryCard extends HTMLElement {
     q('.intention').hidden=!intention;
     const labelsForPrayer=prayerLabels[hass.language?.split('-')[0]]||prayerLabels.en;
     q('.intention').textContent=intention ? labelsForPrayer[0]+' · '+intention : '';
+    const formatPrayer=new Intl.DateTimeFormat(hass.language,{
+      timeZone:hass.config?.time_zone,dateStyle:'medium',timeStyle:'short'
+    });
+    const matched=d.matched_at && new Date(d.matched_at*1000);
+    const showMatch=details && fresh && d.intention_status==='matched' && matched &&
+      Number.isFinite(matched.getTime()) && matched<=last && day.format(matched)===today;
     const prayed=d.prayed_at && new Date(d.prayed_at*1000);
     const valid=details && prayed && Number.isFinite(prayed.getTime()) && prayed<=last;
     const historical=state?.attributes.prayed_title;
+    const duplicate=showMatch && d.prayed_at===d.matched_at && historical && historical===intention;
     const time=q('.prayed time');
-    q('.prayed').hidden=!valid;
+    q('.prayed').hidden=!valid || !!duplicate;
     time.dateTime=valid?prayed.toISOString():'';
-    time.textContent=valid ? labelsForPrayer[1]+' · '+new Intl.DateTimeFormat(hass.language,{
-      timeZone:hass.config?.time_zone,dateStyle:'medium',timeStyle:'short'
-    }).format(prayed) : '';
+    time.textContent=valid ? labelsForPrayer[1]+' · '+formatPrayer.format(prayed) : '';
     q('.prayed span').textContent=valid ? (historical ? labelsForPrayer[2]+' · '+historical : labelsForPrayer[3]) : '';
-    q('.status').textContent=note && (!fresh || d.intention_status!=='inactive') ? note : 'Smart Rosary'+(d.fwVersion?' · '+d.fwVersion:'');
+    q('.status').textContent=note && (!fresh || d.intention_status!=='inactive') ? note+(showMatch?' · '+formatPrayer.format(matched):'') : 'Smart Rosary'+(d.fwVersion?' · '+d.fwVersion:'');
     q('.battery').hidden=d.soc==null;
     q('.cell i').style.width=d.soc+'%';
     q('.battery span:last-child').textContent=(d.charging?'⚡ ':'')+num(d.soc)+' %';

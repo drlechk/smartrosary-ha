@@ -7,9 +7,14 @@ from shutil import copytree
 from urllib.parse import quote
 
 REPO = "https://github.com/drlechk/smartrosary-ha"
-LANGS = dict(
-    de="Deutsch", en="English", pl="Polski", fr="Français", es="Español", pt="Português"
-)
+LANGS = {
+    "de": "Deutsch",
+    "en": "English",
+    "pl": "Polski",
+    "fr": "Français",
+    "es": "Español",
+    "pt": "Português",
+}
 COPY = {
     "de": [
         "Dein Gebetsverlauf zu Hause",
@@ -205,13 +210,13 @@ def render(lang):
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Rosary · Home Assistant</title><link rel="icon" href="assets/rosary.svg">
-<meta name="description" content="{c[1]}"><link rel="stylesheet" href="style.css"><script src="page.js" defer></script></head>
+<meta name="description" content="{c[1]}"><link rel="stylesheet" href="style.css"><script src="smartrosary-card.js" defer></script><script src="page.js" defer></script></head>
 <body><header><a href="../smartrosary/{lang}.html"><img width="40" height="40" src="assets/rosary.svg" alt="">Smart Rosary</a><button aria-label="{c[18]}">◐</button><select aria-label="Language">{options}</select></header>
 <main><div class="sky"><section><div><strong><img width="30" height="30" alt="" src="assets/logo.svg"> Home Assistant · v{version}</strong>
 <h1>{c[0]}</h1><p>{c[1]}</p><a class="button" href="#setup">{c[2]} ↓</a> <a href="#examples">{c[6]} ↓</a></div>
 <a id="preview" href="assets/{lang}-light.webp"><img src="assets/{lang}-light.webp" width="1887" height="1050" alt="{c[16]}"></a></section></div>
 <section id="setup"><h2>{c[2]}</h2><ol>{steps}</ol><a class="button" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=drlechk&amp;repository=smartrosary-ha&amp;category=integration">Marketplace · HACS ↗</a> <a href="{REPO}#{LANGS[lang].lower()}">{c[17]} ↗</a></section>
-<section id="views"><h2>{more[0]}</h2><p>{more[1]}</p><p>{more[2]}</p></section>
+<section id="views"><div><h2>{more[0]}</h2><p>{more[1]}</p><p>{more[2]}</p></div><div class="demo"><label>Demo · <select id="view"></select></label><smartrosary-card></smartrosary-card></div></section>
 <section id="examples"><h2>{c[6]}</h2><div class="cards">{"".join(examples)}</div></section>
 <section><h2>{c[14]}</h2><p>{c[15]}</p></section></main>
 <footer><span>Smart Rosary · Home Assistant</span><a href="{REPO}">GitHub ↗</a></footer></body></html>"""
@@ -220,6 +225,10 @@ def render(lang):
 if __name__ == "__main__":
     output = Path("_site")
     copytree("site/assets", output / "assets", dirs_exist_ok=True)
+    card = Path("custom_components/smartrosary/www/smartrosary-card.js").read_text()
+    (output / "smartrosary-card.js").write_text(
+        card.replace("/smartrosary/rosary.svg", "assets/rosary.svg")
+    )
     for name in ("style.css", "page.js"):
         (output / name).write_text(Path("site", name).read_text())
     for lang in LANGS:

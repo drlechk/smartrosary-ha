@@ -96,6 +96,14 @@ const words = {
     if(!row.textContent.includes('nicht eindeutig')||row.textContent.includes('Test'))throw Error('Incorrect prayer attribution');
     card.hass=demo;
     if(!row.hidden||row.textContent)throw Error('Stale history');
+    history.matched_at=Date.parse('2026-12-26T23:05:00Z')/1000;
+    show(null);
+    const status=card.shadowRoot.querySelector('.status');
+    if(!status.textContent.includes('00:05')||!row.textContent.includes('00:15')||row.hidden)throw Error('Earlier schedule match lost');
+    history.matched_at=history.prayed_at;
+    show(title);
+    if(!row.hidden||!status.textContent.includes('00:15'))throw Error('Duplicate');
+    delete history.matched_at;
     for(const view of ['overview','week','intentions','compact']){
       card.setConfig({entity:'sensor.demo_0',view});
       show('Local');

@@ -23,3 +23,22 @@ document.querySelector('button').onclick=()=>{
 };
 pref.addEventListener('change',apply);
 apply();
+
+// Render the same custom element with synthetic records only.
+const lang=root.lang, picker=document.querySelector('#view');
+const card=document.querySelector('smartrosary-card');
+const names=viewLabels[lang]||viewLabels.en;
+picker.setAttribute('aria-label',names[0]);
+picker.replaceChildren(...views.map((view,i)=>new Option(names[i+1],view)));
+const now=new Date(),date=new Intl.DateTimeFormat('sv-SE');
+const week=Object.fromEntries([2,5,4,0,6,3,5].map((n,i)=>{
+ const d=new Date(now);
+ d.setDate(now.getDate()+i-6);
+ return [date.format(d),n];
+}));
+const entity='sensor.demo';
+const smartrosary={soc:79,week,beads:6678,decades:630,rosaries:126,sync:'saved',
+ last_sync:now.toISOString(),intention_status:'matched',matched_at:Math.floor(+now/1000)};
+picker.onchange=()=>card.setConfig({entity,name:'Smart Rosary · Demo',view:picker.value});
+picker.onchange();
+card.hass={language:lang,states:{[entity]:{entity_id:entity,attributes:{smartrosary}}}};
