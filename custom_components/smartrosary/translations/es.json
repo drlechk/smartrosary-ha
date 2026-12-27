@@ -1,0 +1,124 @@
+{
+  "config": {
+    "flow_title": "Smart Rosary · {name}",
+    "step": {
+      "user": {
+        "description": "Elige el rosario encendido.",
+        "data": {
+          "address": "Dispositivo"
+        }
+      },
+      "confirm": {
+        "description": "Confirma el enlace con {name} y toca Permitir en el rosario. Se ocupa una plaza de aplicación."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cierra otras conexiones y vuelve a intentarlo.",
+      "denied": "Acceso denegado o sin plazas libres.",
+      "unsupported": "No compatible."
+    },
+    "abort": {
+      "no_devices_found": "No hay rosarios nuevos cerca.",
+      "already_configured": "Ya configurado.",
+      "not_supported": "No compatible.",
+      "reauth_successful": "Enlace renovado."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_sync": {
+        "name": "Última lectura"
+      },
+      "sync": {
+        "name": "Sincronización",
+        "state": {
+          "waiting": "En espera",
+          "reading": "Leyendo",
+          "saved": "Guardado",
+          "retry": "Reintentando",
+          "revoked": "Revocado",
+          "unsupported": "No compatible."
+        }
+      },
+      "soc": {
+        "name": "Batería"
+      },
+      "rssi": {
+        "name": "Señal Bluetooth"
+      },
+      "fwversion": {
+        "name": "Firmware"
+      },
+      "last_prayer": {
+        "name": "Última oración"
+      },
+      "streak": {
+        "name": "Días seguidos de oración"
+      },
+      "mystery": {
+        "name": "Último misterio",
+        "state": {
+          "joyful": "Gozosos",
+          "luminous": "Luminosos",
+          "sorrowful": "Dolorosos",
+          "glorious": "Gloriosos",
+          "none": "Ninguno",
+          "chaplet": "Misericordia",
+          "peace": "Paz"
+        }
+      },
+      "sd": {
+        "name": "Tarjeta SD",
+        "state": {
+          "ready": "Lista",
+          "absent": "Ausente",
+          "error": "Error",
+          "limited": "Limitada",
+          "unknown": "Desconocida"
+        }
+      },
+      "sd_free": {
+        "name": "Espacio libre SD"
+      },
+      "beads": {
+        "name": "Cuentas"
+      },
+      "paters": {
+        "name": "Padrenuestros"
+      },
+      "glorias": {
+        "name": "Glorias"
+      },
+      "decades": {
+        "name": "Decenas"
+      },
+      "rosaries": {
+        "name": "Rosarios"
+      },
+      "chaplets": {
+        "name": "Coronillas de la Misericordia"
+      },
+      "peacerosaries": {
+        "name": "Coronillas de la Paz"
+      },
+      "avgbeadms": {
+        "name": "Media por cuenta"
+      },
+      "avgdecadems": {
+        "name": "Media por decena"
+      },
+      "avgrosaryms": {
+        "name": "Media por rosario"
+      },
+      "avgchapletms": {
+        "name": "Media por coronilla de la Misericordia"
+      },
+      "avgpeacerosaryms": {
+        "name": "Media por coronilla de la Paz"
+      },
+      "totalrosaryms": {
+        "name": "Duración total de los rosarios"
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "config": {
+    "flow_title": "Smart Rosary · {name}",
+    "step": {
+      "user": {
+        "description": "Wybierz włączony różaniec.",
+        "data": {
+          "address": "Urządzenie"
+        }
+      },
+      "confirm": {
+        "description": "Potwierdź parowanie z {name}, następnie dotknij Zezwól na różańcu. Zajmie to jedno miejsce dla aplikacji."
+      }
+    },
+    "error": {
+      "cannot_connect": "Zamknij inne połączenia i spróbuj ponownie.",
+      "denied": "Odmowa lub brak wolnego miejsca dla aplikacji.",
+      "unsupported": "Brak obsługi."
+    },
+    "abort": {
+      "no_devices_found": "Brak nowych różańców w zasięgu.",
+      "already_configured": "Już skonfigurowano.",
+      "not_supported": "Brak obsługi.",
+      "reauth_successful": "Odnowiono parowanie."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_sync": {
+        "name": "Ostatni odczyt"
+      },
+      "sync": {
+        "name": "Synchronizacja",
+        "state": {
+          "waiting": "Oczekiwanie",
+          "reading": "Odczyt",
+          "saved": "Zapisano",
+          "retry": "Ponawianie",
+          "revoked": "Cofnięto zgodę",
+          "unsupported": "Brak obsługi."
+        }
+      },
+      "soc": {
+        "name": "Bateria"
+      },
+      "rssi": {
+        "name": "Sygnał Bluetooth"
+      },
+      "fwversion": {
+        "name": "Oprogramowanie"
+      },
+      "last_prayer": {
+        "name": "Ostatnia modlitwa"
+      },
+      "streak": {
+        "name": "Kolejne dni modlitwy"
+      },
+      "mystery": {
+        "name": "Ostatnia tajemnica",
+        "state": {
+          "joyful": "Radosne",
+          "luminous": "Światła",
+          "sorrowful": "Bolesne",
+          "glorious": "Chwalebne",
+          "none": "Brak",
+          "chaplet": "Miłosierdzie",
+          "peace": "Pokój"
+        }
+      },
+      "sd": {
+        "name": "Karta SD",
+        "state": {
+          "ready": "Gotowa",
+          "absent": "Brak",
+          "error": "Błąd",
+          "limited": "Ograniczona",
+          "unknown": "Nieznana"
+        }
+      },
+      "sd_free": {
+        "name": "Wolne miejsce na karcie SD"
+      },
+      "beads": {
+        "name": "Paciorki"
+      },
+      "paters": {
+        "name": "Ojcze nasz"
+      },
+      "glorias": {
+        "name": "Chwała Ojcu"
+      },
+      "decades": {
+        "name": "Dziesiątki"
+      },
+      "rosaries": {
+        "name": "Różańce"
+      },
+      "chaplets": {
+        "name": "Koronki do Miłosierdzia"
+      },
+      "peacerosaries": {
+        "name": "Koronki Pokoju"
+      },
+      "avgbeadms": {
+        "name": "Średni czas paciorka"
+      },
+      "avgdecadems": {
+        "name": "Średni czas dziesiątki"
+      },
+      "avgrosaryms": {
+        "name": "Średni czas różańca"
+      },
+      "avgchapletms": {
+        "name": "Średni czas koronki do Miłosierdzia"
+      },
+      "avgpeacerosaryms": {
+        "name": "Średni czas koronki Pokoju"
+      },
+      "totalrosaryms": {
+        "name": "Łączny czas różańców"
+      }
+    }
+  }
+}

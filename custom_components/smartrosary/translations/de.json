@@ -1,0 +1,124 @@
+{
+  "config": {
+    "flow_title": "Smart Rosary · {name}",
+    "step": {
+      "user": {
+        "description": "Wähle deinen eingeschalteten Rosary.",
+        "data": {
+          "address": "Gerät"
+        }
+      },
+      "confirm": {
+        "description": "Bestätige die Kopplung mit {name} hier und tippe dann am Rosary auf Erlauben. Ein App-Platz wird belegt."
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Andere Verbindungen schließen und erneut versuchen.",
+      "denied": "Abgelehnt oder kein freier App-Platz.",
+      "unsupported": "Nicht unterstützt."
+    },
+    "abort": {
+      "no_devices_found": "Kein neuer Rosary in Reichweite.",
+      "already_configured": "Bereits eingerichtet.",
+      "not_supported": "Nicht unterstützt.",
+      "reauth_successful": "Kopplung erneuert."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_sync": {
+        "name": "Letzter Abruf"
+      },
+      "sync": {
+        "name": "Synchronisierung",
+        "state": {
+          "waiting": "Warten",
+          "reading": "Lesen",
+          "saved": "Gespeichert",
+          "retry": "Neuer Versuch",
+          "revoked": "Freigabe widerrufen",
+          "unsupported": "Nicht unterstützt."
+        }
+      },
+      "soc": {
+        "name": "Akku"
+      },
+      "rssi": {
+        "name": "Bluetooth-Signal"
+      },
+      "fwversion": {
+        "name": "Firmware"
+      },
+      "last_prayer": {
+        "name": "Letztes Gebet"
+      },
+      "streak": {
+        "name": "Gebetstage in Folge"
+      },
+      "mystery": {
+        "name": "Letztes Geheimnis",
+        "state": {
+          "joyful": "Freudenreiche",
+          "luminous": "Lichtreiche",
+          "sorrowful": "Schmerzhafte",
+          "glorious": "Glorreiche",
+          "none": "Keine",
+          "chaplet": "Barmherzigkeit",
+          "peace": "Frieden"
+        }
+      },
+      "sd": {
+        "name": "SD-Karte",
+        "state": {
+          "ready": "Bereit",
+          "absent": "Fehlt",
+          "error": "Fehler",
+          "limited": "Eingeschränkt",
+          "unknown": "Unbekannt"
+        }
+      },
+      "sd_free": {
+        "name": "SD frei"
+      },
+      "beads": {
+        "name": "Perlen"
+      },
+      "paters": {
+        "name": "Vaterunser"
+      },
+      "glorias": {
+        "name": "Ehre sei dem Vater"
+      },
+      "decades": {
+        "name": "Gesätze"
+      },
+      "rosaries": {
+        "name": "Rosenkränze"
+      },
+      "chaplets": {
+        "name": "Barmherzigkeitskronen"
+      },
+      "peacerosaries": {
+        "name": "Friedenskronen"
+      },
+      "avgbeadms": {
+        "name": "Mittlere Dauer pro Perle"
+      },
+      "avgdecadems": {
+        "name": "Mittlere Dauer pro Gesätz"
+      },
+      "avgrosaryms": {
+        "name": "Mittlere Dauer pro Rosenkranz"
+      },
+      "avgchapletms": {
+        "name": "Mittlere Dauer pro Barmherzigkeitskrone"
+      },
+      "avgpeacerosaryms": {
+        "name": "Mittlere Dauer pro Friedenskrone"
+      },
+      "totalrosaryms": {
+        "name": "Gesamtdauer der Rosenkränze"
+      }
+    }
+  }
+}

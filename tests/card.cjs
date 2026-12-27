@@ -1,0 +1,92 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {chromium} = require('playwright');
+const source = path.resolve(__dirname,'../custom_components/smartrosary/www');
+const out = process.argv[2];
+const words = {
+  de:['Zuhause','Familie','Wohnzimmer','Beleuchtung','Heizung','Außen','Abendlicht','Eingang','Geschlossen'],
+  en:['Home','Family','Living room','Lights','Heating','Outside','Evening','Entrance','Closed'],
+  pl:['Dom','Rodzina','Salon','Oświetlenie','Ogrzewanie','Na zewnątrz','Wieczór','Wejście','Zamknięte'],
+  es:['Casa','Familia','Salón','Luces','Calefacción','Exterior','Noche','Entrada','Cerrada'],
+  fr:['Maison','Famille','Salon','Éclairage','Chauffage','Extérieur','Soirée','Entrée','Fermée'],
+  pt:['Casa','Família','Sala','Luzes','Aquecimento','Exterior','Noite','Entrada','Fechada']
+};
+(async()=>{
+ const browser=await chromium.launch();
+ try {
+  const page=await browser.newPage({viewport:{width:1258,height:700},deviceScaleFactor:1.5,timezoneId:'Europe/Berlin'});
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.route('**/*',route=>{
+    const file=path.basename(new URL(route.request().url()).pathname);
+    if(file==='logo.svg' && process.env.HA_LOGO)return route.fulfill({path:process.env.HA_LOGO});
+    if(file==='rosary.svg')return route.fulfill({path:path.join(source,file)});
+    return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><body></body>'});
+  });
+  await page.goto('https://home.invalid/');
+  await page.addScriptTag({path:path.join(source,'smartrosary-card.js')});
+  await page.addStyleTag({content:[
+   '*{box-sizing:border-box} body{margin:0;font:17px Arial,sans-serif;background:var(--back);color:var(--primary-text-color);--primary-color:#31b6ef}',
+   '.dark{--ha-card-background:var(--card);--ha-card-border-color:var(--line);--back:#101720;--card:#202b37;--primary-text-color:#f6fafc;--secondary-text-color:#b3c5d5;--line:#354351}',
+   '.light{--ha-card-background:var(--card);--ha-card-border-color:var(--line);--back:#eef3f6;--card:white;--primary-text-color:#142333;--secondary-text-color:#526172;--line:#cbd9e2;--primary-color:#008dcc}',
+   'nav,main,aside,section{display:flex;align-items:center;gap:14px}nav{background:var(--card);height:64px;border-bottom:1px solid var(--line);padding:0 24px;font-size:21px;font-weight:600}',
+   'nav span{margin-left:auto;font-size:18px}nav b{border-bottom:4px solid var(--primary-color);font-size:17px;color:var(--primary-color);padding:21px 14px 17px;margin-left:20px}',
+   'main{padding:16px;align-items:stretch}article{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;flex:1;min-width:0}',
+   'aside{flex-direction:column;align-items:stretch;width:253px}section{padding:14px 14px;flex:1}ha-card,section{background:var(--card);border-radius:18px;border:1px solid var(--line);height:auto}',
+   'section small{display:block;color:var(--secondary-text-color);margin-top:5px}section i{background:#318bd825;color:#60c8fa;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}section:nth-child(2n) i{background:#fbbf2430;color:#ffbf46}section svg{width:26px;fill:currentColor}smartrosary-card{min-width:0}'
+  ].join('')});
+  for (const [lang,copy] of Object.entries(words)) for(const theme of ['dark','light']){
+    await page.evaluate(({lang,copy,theme,logo})=>{
+      const body=document.body;
+      body.className=theme;
+      body.innerHTML='<nav>☰ '+(logo?'<img src="/logo.svg" width="36" alt="">':'')+copy[0]+' <b>'+copy[1]+'</b><span>19:42　 ⋮</span></nav><main><article></article><aside></aside></main>';
+      const states={};
+      const hass={states,language:lang};
+      const Card=customElements.get('smartrosary-card');
+      const weeks=[[4,7,3,6,8,2,5],[2,4,6,3,4,7,8],[6,2,4,0,1,3,5],[2,6,5,4,6,2,4]];
+      for (const [i,name] of ['Maria','Thomas','Anna','Luca'].entries()){
+        const entity='sensor.demo_'+i;
+        const week=Object.fromEntries(weeks[i].map((n,j)=>['2026-12-'+(21+j),n]));
+        const rosaries=[126,94,58,37][i],decades=5*rosaries+i;
+        const smartrosary={rosaries,decades,beads:decades*10+rosaries*3,fwVersion:'2.20',week,soc:[86,72,93,64][i],sync:'saved',last_sync:'2026-12-27T18:2'+i+':00Z'};
+        states[entity]={entity_id:entity,attributes:{friendly_name:name,smartrosary}};
+        const card=new Card();
+        card.setConfig({entity,name});
+        document.querySelector('article').append(card);
+        card.hass=hass;
+      }
+      window.demo=hass;
+      const paths=['M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0M11 5v10a3 3 0 1 0 2 0V5z','M9 21h6v-2H9zm0-4h6v-2a7 7 0 1 0-6 0z','M12 2C11 9 2 11 6 19c4 6 15 3 13-6l-3-5-1 4z','M6 20a5 5 0 0 1-1-10 7 7 0 0 1 14 2 4 4 0 0 1 0 8z','M21 15A10 10 0 0 1 9 3a10 10 0 1 0 12 12','M6 9h12v12H6zM8 9V6a4 4 0 1 1 8 0v3h-2V6a2 2 0 1 0-4 0v3'];
+      const values=['21.5 °C','65 %','21 °C','6 °C','80 %',copy[8]];
+      paths.forEach((d,i)=>{
+        const section=document.createElement('section');
+        section.innerHTML='<i><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i><div>'+copy[i+2]+'<small>'+values[i]+'</small></div>';
+        document.querySelector('aside').append(section);
+      });
+    },{lang,copy,theme,logo:!!process.env.HA_LOGO});
+    await page.evaluate(()=>Promise.all(Array.from(document.querySelectorAll('smartrosary-card'),c=>c.shadowRoot.querySelector('img').decode())));
+    assert.equal(await page.locator('smartrosary-card .column').count(),28);
+    assert.ok(await page.evaluate(()=>document.body.scrollHeight<=700 && document.body.scrollWidth<=1258));
+    if(out)await page.screenshot({path:path.join(out,lang+'-'+theme+'.png')});
+  }
+  await page.setViewportSize({width:320,height:540});
+  const result=await page.evaluate(()=>{
+    const C=customElements.get('smartrosary-card');
+    const card=new C();
+    document.body.replaceChildren(card);
+    card.setConfig({entity:'sensor.demo_0',name:'<img onerror=alert()>'});
+    card.hass=demo;
+    const editor=C.getConfigElement();
+    editor.hass=demo;
+    editor.setConfig(C.getStubConfig(demo));
+    let choice;
+    editor.addEventListener('config-changed',e=>choice=e.detail.config.entity);
+    editor.select.selectedIndex=2;
+    editor.select.dispatchEvent(new Event('change'));
+    return [card.shadowRoot.querySelectorAll('img').length,choice,document.body.scrollWidth];
+  });
+  assert.deepEqual(result,[1,'sensor.demo_2',320]);
+  assert.deepEqual(errors,[]);
+  console.log('Six locales, two themes, four cards and device selection passed.');
+ } finally {await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -1,0 +1,124 @@
+{
+  "config": {
+    "flow_title": "Smart Rosary · {name}",
+    "step": {
+      "user": {
+        "description": "Select your powered-on rosary.",
+        "data": {
+          "address": "Device"
+        }
+      },
+      "confirm": {
+        "description": "Confirm pairing with {name}, then tap Allow on the rosary. This uses one app slot."
+      }
+    },
+    "error": {
+      "cannot_connect": "Connection failed. Close other connections and retry.",
+      "denied": "Denied or all app slots occupied.",
+      "unsupported": "Unsupported device."
+    },
+    "abort": {
+      "no_devices_found": "No new rosary in range.",
+      "already_configured": "Already configured.",
+      "not_supported": "Unsupported device.",
+      "reauth_successful": "Pairing renewed."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_sync": {
+        "name": "Last sync"
+      },
+      "sync": {
+        "name": "Sync status",
+        "state": {
+          "waiting": "Waiting",
+          "reading": "Reading",
+          "saved": "Saved",
+          "retry": "Retrying",
+          "revoked": "Revoked",
+          "unsupported": "Unsupported device."
+        }
+      },
+      "soc": {
+        "name": "Battery"
+      },
+      "rssi": {
+        "name": "Bluetooth signal"
+      },
+      "fwversion": {
+        "name": "Firmware"
+      },
+      "last_prayer": {
+        "name": "Last prayer"
+      },
+      "streak": {
+        "name": "Consecutive prayer days"
+      },
+      "mystery": {
+        "name": "Last mystery",
+        "state": {
+          "joyful": "Joyful",
+          "luminous": "Luminous",
+          "sorrowful": "Sorrowful",
+          "glorious": "Glorious",
+          "none": "None",
+          "chaplet": "Divine Mercy",
+          "peace": "Peace"
+        }
+      },
+      "sd": {
+        "name": "SD card",
+        "state": {
+          "ready": "Ready",
+          "absent": "Absent",
+          "error": "Error",
+          "limited": "Limited",
+          "unknown": "Unknown"
+        }
+      },
+      "sd_free": {
+        "name": "SD free space"
+      },
+      "beads": {
+        "name": "Beads"
+      },
+      "paters": {
+        "name": "Our Fathers"
+      },
+      "glorias": {
+        "name": "Glory Bes"
+      },
+      "decades": {
+        "name": "Decades"
+      },
+      "rosaries": {
+        "name": "Rosaries"
+      },
+      "chaplets": {
+        "name": "Divine Mercy chaplets"
+      },
+      "peacerosaries": {
+        "name": "Peace chaplets"
+      },
+      "avgbeadms": {
+        "name": "Average bead time"
+      },
+      "avgdecadems": {
+        "name": "Average decade time"
+      },
+      "avgrosaryms": {
+        "name": "Average rosary time"
+      },
+      "avgchapletms": {
+        "name": "Average Divine Mercy time"
+      },
+      "avgpeacerosaryms": {
+        "name": "Average Peace time"
+      },
+      "totalrosaryms": {
+        "name": "Total rosary time"
+      }
+    }
+  }
+}

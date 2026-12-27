@@ -1,0 +1,124 @@
+{
+  "config": {
+    "flow_title": "Smart Rosary · {name}",
+    "step": {
+      "user": {
+        "description": "Choisissez le chapelet allumé.",
+        "data": {
+          "address": "Appareil"
+        }
+      },
+      "confirm": {
+        "description": "Confirmez le jumelage avec {name}, puis touchez Autoriser sur le chapelet. Une place sera utilisée."
+      }
+    },
+    "error": {
+      "cannot_connect": "Fermez les autres connexions et réessayez.",
+      "denied": "Accès refusé ou aucune place libre.",
+      "unsupported": "Non pris en charge."
+    },
+    "abort": {
+      "no_devices_found": "Aucun nouveau chapelet à proximité.",
+      "already_configured": "Déjà configuré.",
+      "not_supported": "Non pris en charge.",
+      "reauth_successful": "Jumelage renouvelé."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_sync": {
+        "name": "Dernier relevé"
+      },
+      "sync": {
+        "name": "Synchronisation",
+        "state": {
+          "waiting": "En attente",
+          "reading": "Lecture",
+          "saved": "Enregistré",
+          "retry": "Nouvel essai",
+          "revoked": "Révoqué",
+          "unsupported": "Non pris en charge."
+        }
+      },
+      "soc": {
+        "name": "Batterie"
+      },
+      "rssi": {
+        "name": "Signal Bluetooth"
+      },
+      "fwversion": {
+        "name": "Micrologiciel"
+      },
+      "last_prayer": {
+        "name": "Dernière prière"
+      },
+      "streak": {
+        "name": "Jours de prière consécutifs"
+      },
+      "mystery": {
+        "name": "Dernier mystère",
+        "state": {
+          "joyful": "Joyeux",
+          "luminous": "Lumineux",
+          "sorrowful": "Douloureux",
+          "glorious": "Glorieux",
+          "none": "Aucun",
+          "chaplet": "Miséricorde",
+          "peace": "Paix"
+        }
+      },
+      "sd": {
+        "name": "Carte SD",
+        "state": {
+          "ready": "Prête",
+          "absent": "Absente",
+          "error": "Erreur",
+          "limited": "Limitée",
+          "unknown": "Inconnu"
+        }
+      },
+      "sd_free": {
+        "name": "Espace libre SD"
+      },
+      "beads": {
+        "name": "Grains"
+      },
+      "paters": {
+        "name": "Notre Père"
+      },
+      "glorias": {
+        "name": "Gloire au Père"
+      },
+      "decades": {
+        "name": "Dizaines"
+      },
+      "rosaries": {
+        "name": "Chapelets"
+      },
+      "chaplets": {
+        "name": "Chapelets de la Miséricorde"
+      },
+      "peacerosaries": {
+        "name": "Chapelets de la Paix"
+      },
+      "avgbeadms": {
+        "name": "Durée moyenne par grain"
+      },
+      "avgdecadems": {
+        "name": "Durée moyenne par dizaine"
+      },
+      "avgrosaryms": {
+        "name": "Durée moyenne par chapelet"
+      },
+      "avgchapletms": {
+        "name": "Moyenne par chapelet de la Miséricorde"
+      },
+      "avgpeacerosaryms": {
+        "name": "Moyenne par chapelet de la Paix"
+      },
+      "totalrosaryms": {
+        "name": "Durée totale des chapelets"
+      }
+    }
+  }
+}

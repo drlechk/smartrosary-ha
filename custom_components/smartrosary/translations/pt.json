@@ -1,0 +1,124 @@
+{
+  "config": {
+    "flow_title": "Smart Rosary · {name}",
+    "step": {
+      "user": {
+        "description": "Escolhe o terço ligado.",
+        "data": {
+          "address": "Dispositivo"
+        }
+      },
+      "confirm": {
+        "description": "Confirma a ligação com {name} e toca em Permitir no terço. Será ocupada uma vaga de aplicação."
+      }
+    },
+    "error": {
+      "cannot_connect": "Fecha as outras ligações e tenta novamente.",
+      "denied": "Acesso negado ou sem vagas livres.",
+      "unsupported": "Não suportado."
+    },
+    "abort": {
+      "no_devices_found": "Não há novos terços por perto.",
+      "already_configured": "Já configurado.",
+      "not_supported": "Não suportado.",
+      "reauth_successful": "Ligação renovada."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_sync": {
+        "name": "Última leitura"
+      },
+      "sync": {
+        "name": "Sincronização",
+        "state": {
+          "waiting": "À espera",
+          "reading": "A ler",
+          "saved": "Guardado",
+          "retry": "Nova tentativa",
+          "revoked": "Revogada",
+          "unsupported": "Não suportado."
+        }
+      },
+      "soc": {
+        "name": "Bateria"
+      },
+      "rssi": {
+        "name": "Sinal Bluetooth"
+      },
+      "fwversion": {
+        "name": "Firmware"
+      },
+      "last_prayer": {
+        "name": "Última oração"
+      },
+      "streak": {
+        "name": "Dias seguidos de oração"
+      },
+      "mystery": {
+        "name": "Último mistério",
+        "state": {
+          "joyful": "Gozosos",
+          "luminous": "Luminosos",
+          "sorrowful": "Dolorosos",
+          "glorious": "Gloriosos",
+          "none": "Nenhum",
+          "chaplet": "Misericórdia",
+          "peace": "Paz"
+        }
+      },
+      "sd": {
+        "name": "Cartão SD",
+        "state": {
+          "ready": "Pronto",
+          "absent": "Ausente",
+          "error": "Erro",
+          "limited": "Limitado",
+          "unknown": "Desconhecido"
+        }
+      },
+      "sd_free": {
+        "name": "Espaço livre SD"
+      },
+      "beads": {
+        "name": "Contas"
+      },
+      "paters": {
+        "name": "Pai-Nossos"
+      },
+      "glorias": {
+        "name": "Glórias"
+      },
+      "decades": {
+        "name": "Dezenas"
+      },
+      "rosaries": {
+        "name": "Terços"
+      },
+      "chaplets": {
+        "name": "Terços da Misericórdia"
+      },
+      "peacerosaries": {
+        "name": "Terços da Paz"
+      },
+      "avgbeadms": {
+        "name": "Média por conta"
+      },
+      "avgdecadems": {
+        "name": "Média por dezena"
+      },
+      "avgrosaryms": {
+        "name": "Média por terço"
+      },
+      "avgchapletms": {
+        "name": "Média por terço da Misericórdia"
+      },
+      "avgpeacerosaryms": {
+        "name": "Média por terço da Paz"
+      },
+      "totalrosaryms": {
+        "name": "Duração total dos terços"
+      }
+    }
+  }
+}
