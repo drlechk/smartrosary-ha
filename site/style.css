@@ -11,7 +11,12 @@ button,select{font:inherit;background:var(--paper);border:1px solid var(--line);
 button{width:44px}
 a{color:var(--blue);text-decoration:none;font-weight:750}
 a:hover{text-decoration:underline;text-underline-offset:4px}
-.sky{background:var(--back) var(--sky) center/cover}
+.sky{position:relative;isolation:isolate;overflow:clip;background:var(--back)}
+.sky::before{content:"";position:absolute;z-index:-1;right:0;bottom:0;aspect-ratio:1600 / 520;width:100%;background:var(--sky) right bottom / 100% 100% no-repeat;mask-image:linear-gradient(transparent,#000 64%)}
+html[data-site] header.sr-mast{margin:0;box-sizing:border-box}
+html[data-site] header.sr-mast #sr-mode{font:24px/1 system-ui}
+section,article{scroll-margin-top:80px}
+@media(max-width:850px){.sky::before{width:160%;mask-image:linear-gradient(transparent,#000 66%)}.sky section{padding-bottom:calc(30px + 9vw)}}
 .sky section{display:grid;align-items:center;grid-template-columns:0.93fr 1.15fr;gap:4%}
 section{padding:clamp(28px,5vw,70px) 0;border-bottom:1px solid var(--line)}
 h1,h2{font:normal clamp(40px,5.1vw,68px)/1.07 Baskerville,Georgia,serif;letter-spacing:-.03em;margin:20px 0;text-wrap:balance}
@@ -24,7 +29,7 @@ ol,.cards{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr));pa
 li,article{background:var(--paper);border-radius:20px;border:1px solid var(--line);padding:22px;box-shadow:0 6px 22px #05254809}
 li{list-style-position:inside}
 b,li::marker{font-weight:bold;color:var(--blue)}
-article{display:flex;align-items:start;flex-direction:column;scroll-margin:20px}
+article{display:flex;align-items:start;flex-direction:column;scroll-margin:82px}
 article p{margin-bottom:auto;padding-bottom:22px}
 .example{width:100%;margin-bottom:20px}
 .example img{aspect-ratio:1.25;object-fit:contain;background:var(--back);border:1px solid var(--line)}
@@ -35,3 +40,4 @@ section>p{max-width:84ch}
 .demo label{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 #view{max-width:70%}
 @media(max-width:850px){#views{grid-template-columns:1fr;gap:20px}}
+.sky section>div>a{display:inline-flex;align-items:center;min-height:44px}

@@ -188,7 +188,7 @@ def render(lang):
     c = [escape(text) for text in COPY[lang]]
     more = [escape(text) for text in DETAILS[lang]]
     options = "".join(
-        f'<option value="{k}"{" selected" if lang == k else ""}>{v}</option>'
+        f'<option value="{k}"{" selected" if lang == k else ""} title="{v}">{k.upper()}</option>'
         for k, v in LANGS.items()
     )
     steps = "".join(f"<li>{step}</li>" for step in c[3:6])
@@ -208,10 +208,10 @@ def render(lang):
         Path("custom_components/smartrosary/manifest.json").read_text()
     )["version"]
     return f"""<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{lang}" data-site="home-assistant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Rosary · Home Assistant</title><link rel="icon" href="assets/rosary.svg">
-<meta name="description" content="{c[1]}"><link rel="stylesheet" href="style.css"><script src="smartrosary-card.js" defer></script><script src="page.js" defer></script></head>
-<body><header><a href="../smartrosary/{lang}.html"><img width="40" height="40" src="assets/rosary.svg" alt="">Smart Rosary</a><button aria-label="{c[18]}">◐</button><select aria-label="Language">{options}</select></header>
+<meta name="description" content="{c[1]}"><link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="style.css"><script src="smartrosary-card.js" defer></script><script src="page.js" defer></script></head>
+<body><header class="sr-mast"><a class="sr-home" aria-label="Smart Rosary" href="../smartrosary/{lang}.html"><img width="40" height="40" src="assets/favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Smart Home</span></span></a><div class="lang"><button id="sr-mode" aria-label="{c[18]}">◐</button><select class="sr-language" aria-label="Language">{options}</select></div></header>
 <main><div class="sky"><section><div><strong><img width="30" height="30" alt="" src="assets/logo.svg"> Home Assistant · v{version}</strong>
 <h1>{c[0]}</h1><p>{c[1]}</p><a class="button" href="#setup">{c[2]} ↓</a> <a href="#examples">{c[6]} ↓</a></div>
 <a id="preview" href="assets/{lang}-light.webp"><img src="assets/{lang}-light.webp" width="1887" height="1050" alt="{c[16]}"></a></section></div>

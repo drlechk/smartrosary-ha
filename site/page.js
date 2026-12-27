@@ -9,6 +9,7 @@ let mode;
 try{mode=localStorage.getItem('dashboard-theme')}catch{}
 function apply(){
  const theme=['light','dark'].includes(mode)?mode:pref.matches?'dark':'light';
+ root.dataset.srTheme=theme;
  root.dataset.theme=theme;
  document.querySelector('button').textContent=theme==='dark'?'☀':'☾';
  for(const item of document.querySelectorAll('#preview,.example')){

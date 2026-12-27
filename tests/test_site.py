@@ -10,6 +10,9 @@ def test_site():
         html = unquote(site["render"](lang))
         assert html.count("/blueprint_import/") == 3
         assert 'id="views"' in html
+        assert 'class="sr-mast"' in html and '<span>Smart Home</span>' in html
+        assert 'id="view"' in html and 'id="sr-mode"' in html
+        assert "aspect-ratio:1600 / 520" in Path("site/style.css").read_text()
         for flavor in ("light", "dark"):
             for suffix in ("", "-light", "-reminder", "-battery"):
                 name = f"{lang}-{flavor}{suffix}.webp"
