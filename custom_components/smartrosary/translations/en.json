@@ -2,14 +2,14 @@
   "config": {
     "flow_title": "Smart Rosary · {name}",
     "step": {
-      "user": {
+      "confirm": {
+        "description": "Confirm pairing with {name}, then tap Allow on the rosary. This uses one app slot."
+      },
+      "choose": {
         "description": "Select your powered-on rosary.",
         "data": {
           "address": "Device"
         }
-      },
-      "confirm": {
-        "description": "Confirm pairing with {name}, then tap Allow on the rosary. This uses one app slot."
       }
     },
     "error": {
@@ -18,10 +18,12 @@
       "unsupported": "Unsupported device."
     },
     "abort": {
-      "no_devices_found": "No new rosary in range.",
       "already_configured": "Already configured.",
       "not_supported": "Unsupported device.",
       "reauth_successful": "Pairing renewed."
+    },
+    "progress": {
+      "scanning": "Switch on your rosary now. Bluetooth discovery continues until a new rosary appears or you cancel."
     }
   },
   "entity": {
@@ -118,6 +120,40 @@
       },
       "totalrosaryms": {
         "name": "Total rosary time"
+      },
+      "scheduler": {
+        "name": "Scheduler",
+        "state": {
+          "enabled": "On",
+          "disabled": "Off"
+        }
+      },
+      "active_slot": {
+        "name": "Active slot"
+      },
+      "intention_status": {
+        "name": "Today’s intention",
+        "state": {
+          "matched": "Matching entry",
+          "unconfirmed": "No matching entry",
+          "ambiguous": "Ambiguous",
+          "inactive": "No active intention",
+          "unavailable_data": "Missing data"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh now"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Refresh interval in minutes (0 for once per wake)"
+        }
       }
     }
   }

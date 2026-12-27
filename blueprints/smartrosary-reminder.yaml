@@ -1,0 +1,76 @@
+blueprint:
+  name: Smart Rosary · Tageserinnerung
+  description: Wähle den Sensor „Letzter Abruf“ eines Rosary. Die Meldung bezieht sich auf den letzten gespeicherten Stand.
+  domain: automation
+  source_url: https://github.com/drlechk/smartrosary-ha/blob/main/blueprints/smartrosary-reminder.yaml
+  input:
+    rosary:
+      name: Smart Rosary · Letzter Abruf / Last sync
+      selector:
+        entity:
+          filter:
+            - integration: smartrosary
+              domain: sensor
+              device_class: timestamp
+    deadline:
+      name: Uhrzeit
+      default: "20:00:00"
+      selector:
+        time: {}
+    missing:
+      name: Meldung bei fehlenden Daten
+      default: Heute wurden noch keine Daten übertragen. Bitte schalte deinen Rosary ein.
+      selector:
+        text: {}
+    pending:
+      name: Meldung bei fehlendem Gebetseintrag
+      default: Beim letzten Abruf fehlte heute ein passender Eintrag zum geplanten Anliegen.
+      selector:
+        text: {}
+    unclear:
+      name: Meldung bei unklarer Zuordnung
+      default: Das heutige Anliegen lässt sich nicht sicher prüfen. Bitte prüfe den Zeitplan und den Verlauf.
+      selector:
+        text: {}
+    extra:
+      name: Weitere Aktionen, etwa eine Ansage auf einem eingerichteten Echo
+      description: 'Optional. Als Nachricht kannst du {{ reminder }} verwenden.'
+      default: []
+      selector:
+        action: {}
+mode: single
+triggers:
+  - trigger: time
+    at: !input deadline
+variables:
+  rosary: !input rosary
+  missing: !input missing
+  pending: !input pending
+  unclear: !input unclear
+  reminder: >-
+    {% set data = state_attr(rosary, 'smartrosary') or {} %}
+    {% set stamp = as_datetime(states(rosary), none) %}
+    {% if stamp is none or as_local(stamp).date() != now().date() %}
+      {{ missing }}
+    {% elif data.get('intention_status') == 'unconfirmed' %}
+      {{ pending }}
+    {% elif data.get('intention_status') in ['inactive', 'matched'] %}
+      {{ '' }}
+    {% else %}
+      {{ unclear }}
+    {% endif %}
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ reminder | trim | length > 0 }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          notification_id: "smartrosary_{{ rosary.split('.')[1] }}"
+          title: "{{ state_attr(rosary, 'friendly_name') or 'Smart Rosary' }}"
+          message: "{{ reminder }}"
+      - sequence: !input extra
+    else:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: "smartrosary_{{ rosary.split('.')[1] }}"

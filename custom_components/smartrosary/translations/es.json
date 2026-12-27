@@ -2,14 +2,14 @@
   "config": {
     "flow_title": "Smart Rosary · {name}",
     "step": {
-      "user": {
+      "confirm": {
+        "description": "Confirma el enlace con {name} y toca Permitir en el rosario. Se ocupa una plaza de aplicación."
+      },
+      "choose": {
         "description": "Elige el rosario encendido.",
         "data": {
           "address": "Dispositivo"
         }
-      },
-      "confirm": {
-        "description": "Confirma el enlace con {name} y toca Permitir en el rosario. Se ocupa una plaza de aplicación."
       }
     },
     "error": {
@@ -18,10 +18,12 @@
       "unsupported": "No compatible."
     },
     "abort": {
-      "no_devices_found": "No hay rosarios nuevos cerca.",
       "already_configured": "Ya configurado.",
       "not_supported": "No compatible.",
       "reauth_successful": "Enlace renovado."
+    },
+    "progress": {
+      "scanning": "Enciende el rosario ahora. La búsqueda Bluetooth continúa hasta encontrar un nuevo rosario o hasta que canceles."
     }
   },
   "entity": {
@@ -118,6 +120,40 @@
       },
       "totalrosaryms": {
         "name": "Duración total de los rosarios"
+      },
+      "scheduler": {
+        "name": "Programación",
+        "state": {
+          "enabled": "Activada",
+          "disabled": "Desactivada"
+        }
+      },
+      "active_slot": {
+        "name": "Posición activa"
+      },
+      "intention_status": {
+        "name": "Intención de hoy",
+        "state": {
+          "matched": "Registro coincidente",
+          "unconfirmed": "Sin coincidencias",
+          "ambiguous": "Ambiguo",
+          "inactive": "Sin intención activa",
+          "unavailable_data": "Faltan datos"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Actualizar ahora"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Intervalo en minutos (0 para una lectura al encender)"
+        }
       }
     }
   }

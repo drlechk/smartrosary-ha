@@ -2,14 +2,14 @@
   "config": {
     "flow_title": "Smart Rosary · {name}",
     "step": {
-      "user": {
+      "confirm": {
+        "description": "Potwierdź parowanie z {name}, następnie dotknij Zezwól na różańcu. Zajmie to jedno miejsce dla aplikacji."
+      },
+      "choose": {
         "description": "Wybierz włączony różaniec.",
         "data": {
           "address": "Urządzenie"
         }
-      },
-      "confirm": {
-        "description": "Potwierdź parowanie z {name}, następnie dotknij Zezwól na różańcu. Zajmie to jedno miejsce dla aplikacji."
       }
     },
     "error": {
@@ -18,10 +18,12 @@
       "unsupported": "Brak obsługi."
     },
     "abort": {
-      "no_devices_found": "Brak nowych różańców w zasięgu.",
       "already_configured": "Już skonfigurowano.",
       "not_supported": "Brak obsługi.",
       "reauth_successful": "Odnowiono parowanie."
+    },
+    "progress": {
+      "scanning": "Włącz teraz różaniec. Wyszukiwanie Bluetooth trwa do wykrycia nowego różańca lub anulowania."
     }
   },
   "entity": {
@@ -118,6 +120,40 @@
       },
       "totalrosaryms": {
         "name": "Łączny czas różańców"
+      },
+      "scheduler": {
+        "name": "Harmonogram",
+        "state": {
+          "enabled": "Włączony",
+          "disabled": "Wyłączony"
+        }
+      },
+      "active_slot": {
+        "name": "Aktywna pozycja"
+      },
+      "intention_status": {
+        "name": "Dzisiejsza intencja",
+        "state": {
+          "matched": "Pasujący wpis",
+          "unconfirmed": "Brak pasującego wpisu",
+          "ambiguous": "Niejednoznaczne",
+          "inactive": "Brak aktywnej intencji",
+          "unavailable_data": "Brak danych"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Odśwież teraz"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Odstęp w minutach (0 dla jednego odczytu po włączeniu)"
+        }
       }
     }
   }

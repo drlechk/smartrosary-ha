@@ -7,6 +7,54 @@ const texts = {
  pt:['Terços','Dezenas','Contas','Registos','Última leitura','À espera do terço','Verificar ligação','Dispositivo','Nome','A ler …','Nova tentativa','Não suportado']
 };
 const labels = hass => texts[hass?.language?.split('-')[0]] || texts.en;
+const progress = {
+  "de": {
+    "matched": "Passender Eintrag",
+    "unconfirmed": "Kein passender Eintrag",
+    "ambiguous": "Nicht eindeutig",
+    "inactive": "Kein aktives Anliegen",
+    "unavailable_data": "Daten fehlen"
+  },
+  "en": {
+    "matched": "Matching entry",
+    "unconfirmed": "No matching entry",
+    "ambiguous": "Ambiguous",
+    "inactive": "No active intention",
+    "unavailable_data": "Missing data"
+  },
+  "fr": {
+    "matched": "Entrée correspondante",
+    "unconfirmed": "Aucune entrée correspondante",
+    "ambiguous": "Ambigu",
+    "inactive": "Aucune intention active",
+    "unavailable_data": "Données manquantes"
+  },
+  "pl": {
+    "matched": "Pasujący wpis",
+    "unconfirmed": "Brak pasującego wpisu",
+    "ambiguous": "Niejednoznaczne",
+    "inactive": "Brak aktywnej intencji",
+    "unavailable_data": "Brak danych"
+  },
+  "pt": {
+    "matched": "Registo correspondente",
+    "unconfirmed": "Sem registo correspondente",
+    "ambiguous": "Ambíguo",
+    "inactive": "Sem intenção ativa",
+    "unavailable_data": "Faltam dados"
+  },
+  "es": {
+    "matched": "Registro coincidente",
+    "unconfirmed": "Sin coincidencias",
+    "ambiguous": "Ambiguo",
+    "inactive": "Sin intención activa",
+    "unavailable_data": "Faltan datos"
+  }
+};
+function title(hass,state){
+  const device=hass.devices?.[hass.entities?.[state?.entity_id]?.device_id];
+  return device?.name_by_user || device?.name || state?.attributes.friendly_name || state?.entity_id || 'Smart Rosary';
+}
 const devices = hass => Object.values(hass.states).filter(s=>s.attributes?.smartrosary);
 class SmartRosaryCard extends HTMLElement {
   static getStubConfig(hass) {return {entity:devices(hass)[0]?.entity_id||''};}
@@ -49,13 +97,16 @@ class SmartRosaryCard extends HTMLElement {
   set hass(hass){
     this.home=hass;
     const state=hass.states[this.config?.entity];
-    if(this.previous===state && this.language===hass.language)return;
+    const deviceName=title(hass,state);
+    if(this.previous===state && this.language===hass.language && this.deviceName===deviceName)return;
+    this.deviceName=deviceName;
     this.previous=state;this.language=hass.language;
     const d=state?.attributes.smartrosary||{}, t=labels(hass);
     const q=s=>this.shadowRoot.querySelector(s);
     const num=v=>v==null?'–':v.toLocaleString(hass.language);
-    q('strong').textContent=this.config?.name||hass.devices?.[hass.entities?.[state?.entity_id]?.device_id]?.name||state?.attributes.friendly_name||'Smart Rosary';
-    q('.name small').textContent='Smart Rosary'+(d.fwVersion?' · '+d.fwVersion:'');
+    q('strong').textContent=this.config?.name||deviceName;
+    const note=(progress[hass.language?.split('-')[0]]||progress.en)[d.intention_status];
+    q('.name small').textContent=note && d.intention_status!=='inactive' ? (d.active_slot?'#'+d.active_slot+' · ':'')+note : 'Smart Rosary'+(d.fwVersion?' · '+d.fwVersion:'');
     q('.battery').hidden=d.soc==null;
     q('.cell i').style.width=d.soc+'%';
     q('.battery span:last-child').textContent=(d.charging?'⚡ ':'')+num(d.soc)+' %';
@@ -100,17 +151,18 @@ class SmartRosaryEditor extends HTMLElement {
       this.select=this.querySelector('select');
       const name=this.querySelector('input');
       this.select.onchange=name.onchange=()=>{
-        this.config={...this.config,entity:this.select.value,name:name.value};
+        this.config={...this.config,entity:this.select.value};
+        if(name.value.trim())this.config.name=name.value.trim();else delete this.config.name;
         this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:this.config},bubbles:true,composed:true}));
       };
     }
     this.querySelector('span').textContent=t[7];
     this.querySelector('p span').textContent=t[8];
     const list=devices(this.home);
-    const key=list.map(s=>s.entity_id).join();
+    const key=list.map(s=>s.entity_id+title(this.home,s)).join();
     if(key!==this.key){
       this.key=key;
-      this.select.replaceChildren(...list.map(s=>new Option(s.attributes.friendly_name||s.entity_id,s.entity_id)));
+      this.select.replaceChildren(...list.map(s=>new Option(title(this.home,s),s.entity_id)));
     }
     this.select.value=this.config.entity;
     const input=this.querySelector('input');
@@ -120,5 +172,5 @@ class SmartRosaryEditor extends HTMLElement {
 if(!customElements.get('smartrosary-card')){
   customElements.define('smartrosary-editor',SmartRosaryEditor);
   customElements.define('smartrosary-card',SmartRosaryCard);
-  (window.customCards??=[]).push({type:'smartrosary-card',name:'Smart Rosary',preview:true,description:'Smart Rosary · Bluetooth'});
+  (window.customCards??=[]).push({type:'smartrosary-card',name:'Smart Rosary',preview:true,description:'SmartRosary · Bluetooth', icon:'mdi:cross'});
 }

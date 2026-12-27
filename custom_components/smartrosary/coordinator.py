@@ -1,4 +1,4 @@
-"""One successful read per observed wake, including with unchanged advertisements."""
+"""Read on wake and on fresh advertisements at the chosen cadence, including with unchanged advertisements."""
 
 import logging
 from time import monotonic
@@ -30,6 +30,7 @@ class Rosary(DataUpdateCoordinator[dict]):
         self.blocked = False
         self.retry_after = 0
         self.failures = 0
+        self.last_attempt = None
 
     async def restore(self):
         saved = await self.store.async_load() or {}
@@ -67,8 +68,34 @@ class Rosary(DataUpdateCoordinator[dict]):
             self.read = False
             self.retry_after = self.failures = 0
         self.seen = now
-        if self.busy or self.read or now < self.retry_after:
+        interval = self.entry.options.get("interval", 1)
+        if self.busy or now < self.retry_after:
             return
+        if self.read and (
+            not interval
+            or self.last_attempt is None
+            or now - self.last_attempt < 60 * interval
+        ):
+            return
+        self.last_attempt = now
+        self._start()
+
+    @callback
+    def refresh(self):
+        if self.blocked or self.busy:
+            return
+        self.read = False
+        self.retry_after = self.failures = 0
+        current = bluetooth.async_last_service_info(
+            self.hass, self.address, connectable=True
+        )
+        if not current or monotonic() - current.time >= QUIET:
+            self.async_set_updated_data({**self.data, "sync": "waiting"})
+            return
+        self.advertisement(current)
+
+    @callback
+    def _start(self):
         self.busy = True
         # The Bluetooth manager records its new nearest proxy after this callback.
         self.entry.async_create_background_task(
@@ -94,6 +121,7 @@ class Rosary(DataUpdateCoordinator[dict]):
             self.entry.async_start_reauth(self.hass)
         except Unsupported:
             self.read = True
+            self.last_attempt = None
             self.async_set_updated_data({**self.data, "sync": "unsupported"})
         except (BleakError, TimeoutError, OSError, BadData):
             self.failures += 1

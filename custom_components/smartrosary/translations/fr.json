@@ -2,14 +2,14 @@
   "config": {
     "flow_title": "Smart Rosary · {name}",
     "step": {
-      "user": {
+      "confirm": {
+        "description": "Confirmez le jumelage avec {name}, puis touchez Autoriser sur le chapelet. Une place sera utilisée."
+      },
+      "choose": {
         "description": "Choisissez le chapelet allumé.",
         "data": {
           "address": "Appareil"
         }
-      },
-      "confirm": {
-        "description": "Confirmez le jumelage avec {name}, puis touchez Autoriser sur le chapelet. Une place sera utilisée."
       }
     },
     "error": {
@@ -18,10 +18,12 @@
       "unsupported": "Non pris en charge."
     },
     "abort": {
-      "no_devices_found": "Aucun nouveau chapelet à proximité.",
       "already_configured": "Déjà configuré.",
       "not_supported": "Non pris en charge.",
       "reauth_successful": "Jumelage renouvelé."
+    },
+    "progress": {
+      "scanning": "Allumez le chapelet maintenant. La recherche Bluetooth continue jusqu’à la détection d’un nouveau chapelet ou votre annulation."
     }
   },
   "entity": {
@@ -118,6 +120,40 @@
       },
       "totalrosaryms": {
         "name": "Durée totale des chapelets"
+      },
+      "scheduler": {
+        "name": "Planification",
+        "state": {
+          "enabled": "Activée",
+          "disabled": "Désactivée"
+        }
+      },
+      "active_slot": {
+        "name": "Emplacement actif"
+      },
+      "intention_status": {
+        "name": "Intention du jour",
+        "state": {
+          "matched": "Entrée correspondante",
+          "unconfirmed": "Aucune entrée correspondante",
+          "ambiguous": "Ambigu",
+          "inactive": "Aucune intention active",
+          "unavailable_data": "Données manquantes"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Actualiser"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Intervalle en minutes (0 pour une fois par allumage)"
+        }
       }
     }
   }

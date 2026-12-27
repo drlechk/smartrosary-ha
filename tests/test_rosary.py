@@ -30,6 +30,7 @@ class Radio:
                 "fwVersion": "2.20",
                 "intentions": {"name": "private"},
             },
+            p.SCHEDULE: {"present": False, "auto": False, "count": 0},
             p.PARTS: {"setsParts": {"joyful": [1, 2, 3, 4, 5]}},
             p.STATS: {
                 "compact": True,
@@ -156,6 +157,7 @@ async def test_persistent_sensors_and_wake(monkeypatch, tmp_path):
     entry = MagicMock()
     entry.entry_id = "demo"
     entry.data = {"address": "A1", "token": "00" * 16}
+    entry.options = {}
     entry.unique_id = "A1"
     entry.title = "Rosary"
     tasks = []
@@ -211,3 +213,164 @@ def test_translations():
     for lang in ("de", "en", "es", "pt", "fr", "pl"):
         text = json.loads((folder / f"{lang}.json").read_text())
         assert {k.lower() for k in sensor.KEYS} == set(text["entity"]["sensor"])
+
+
+@pytest.mark.asyncio
+async def test_scan_until_visible(monkeypatch, tmp_path):
+    hass = HomeAssistant(str(tmp_path))
+    flow = config_flow.SmartRosaryFlow()
+    flow.hass = hass
+    flow.handler = "smartrosary"
+    flow.flow_id = "test"
+    flow.context = {"source": "user"}
+    flow._async_current_ids = lambda: {"old"}
+    infos = []
+    receive = []
+    cancel = MagicMock()
+
+    def register(_, cb, *args):
+        receive.append(cb)
+        return cancel
+
+    monkeypatch.setattr(co.bluetooth, "async_register_callback", register)
+    monkeypatch.setattr(
+        co.bluetooth, "async_discovered_service_info", lambda *a, **kw: infos
+    )
+    scan = await flow.async_step_user()
+    assert scan["progress_action"] == "scanning"
+    await asyncio.sleep(0)
+    for address in ("old", "new"):
+        info = SimpleNamespace(
+            address=address, service_uuids=[p.SERVICE], connectable=True, name="Rosary"
+        )
+        infos.append(info)
+        receive[0](info, None)
+        await asyncio.sleep(0)
+        if address == "old":
+            assert not flow.search.done()
+    await asyncio.wait_for(flow.search, 1)
+    assert (await flow.async_step_user())["step_id"] == "choose"
+    assert (await flow.async_step_choose())["data_schema"]({"address": "new"}) == {
+        "address": "new"
+    }
+    cancel.assert_called_once()
+    await flow.async_step_choose({"address": "scan"})
+    await asyncio.sleep(0)
+    flow.search.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await flow.search
+    assert cancel.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_scheduler():
+    now = datetime(2026, 12, 25, 11, tzinfo=UTC)
+    end = int(now.timestamp())
+    meta = {
+        "auto": True,
+        "selected": 0,
+        "count": 1,
+        "present": True,
+        "hideExpired": True,
+    }
+    slot = (end - 1000, 0, 2, 4)
+    match = struct.pack("<IB", end - 10, 81)
+
+    def status(records=match, slots=None, **change):
+        return p.schedule_status({**meta, **change}, slots or [slot], records, now)[
+            "intention_status"
+        ]
+
+    assert status() == "matched"
+    for flag in (80, 83, 49, 85):
+        assert status(struct.pack("<IB", end - 10, flag)) == "unconfirmed"
+    assert status(struct.pack("<IB", end - 86400, 81)) == "unconfirmed"
+    assert status(None) == "unavailable_data"
+    assert status(slots=[slot, slot], selected=1) == "ambiguous"
+    assert status(auto=False) == "inactive"
+    assert status(slots=[(end + 1, 0, 2, 4)]) == "inactive"
+    assert status(slots=[(end - 40, end, 2, 4)]) == "inactive"
+    assert status(slots=[(end - 40, end, 2, 4)], hideExpired=False) == "matched"
+    client = AsyncMock()
+    client.services = MagicMock()
+    data = {
+        "present": True,
+        "index": 0,
+        "title": "sensitive",
+        "start": slot[0],
+        "end": 0,
+        "set": 2,
+        "part": 4,
+    }
+    client.read_gatt_char.side_effect = [
+        json.dumps(x).encode() for x in (meta, data, meta, {**data, "index": 1})
+    ]
+    result = await p.read_schedule(client, match, now)
+    assert result["active_slot"] == 1 and result["intention_status"] == "matched"
+    assert "sensitive" not in repr(result)
+    client.write_gatt_char.assert_awaited_once_with(
+        p.ENTRY, b"\x00\x00\xff\xff", response=True
+    )
+    with pytest.raises(p.BadData):
+        await p.read_schedule(client, match, now)
+
+
+@pytest.mark.asyncio
+async def test_minute_and_manual_refresh(monkeypatch, tmp_path):
+    hass = HomeAssistant(str(tmp_path))
+    entry = MagicMock()
+    entry.entry_id = "demo2"
+    entry.data = {"address": "A1"}
+    entry.options = {}
+    device = co.Rosary(hass, entry)
+    await device.restore()
+    times = [0]
+    starts = []
+    monkeypatch.setattr(co, "monotonic", lambda: times[0])
+
+    def start():
+        starts.append(times[0])
+        device.read = True
+
+    monkeypatch.setattr(device, "_start", start)
+    info = SimpleNamespace(address="A1", connectable=True, time=0)
+    monkeypatch.setattr(co.bluetooth, "async_last_service_info", lambda *a, **kw: info)
+    for t in range(125):
+        times[0] = t
+        device.advertisement(info)
+    assert starts == [0, 60, 120]
+    entry.options = {"interval": 0}
+    for t in range(125, 201):
+        times[0] = t
+        device.advertisement(info)
+    assert len(starts) == 3
+    device.refresh()
+    assert len(starts) == 3
+    info.time = 200
+    device.refresh()
+    assert starts[-1] == 200
+    device.busy = True
+    device.refresh()
+    assert len(starts) == 4
+
+
+@pytest.mark.asyncio
+async def test_card_registration(tmp_path):
+    from homeassistant.components.lovelace.resources import ResourceStorageCollection
+
+    from custom_components.smartrosary import CARD, LOVELACE_DATA, register_card
+
+    hass = HomeAssistant(str(tmp_path))
+    resources = ResourceStorageCollection(hass, MagicMock())
+    resources.loaded = True
+    hass.data[LOVELACE_DATA] = SimpleNamespace(
+        resource_mode="storage", resources=resources
+    )
+    await register_card(hass)
+    (item,) = resources.async_items()
+    assert item["type"] == "module" and item["url"].startswith(CARD + "?")
+    item["url"] = CARD + "?v=0.1.0"
+    await register_card(hass)
+    await register_card(hass)
+    (updated,) = resources.async_items()
+    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.0")

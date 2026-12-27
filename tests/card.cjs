@@ -41,17 +41,19 @@ const words = {
       body.className=theme;
       body.innerHTML='<nav>☰ '+(logo?'<img src="/logo.svg" width="36" alt="">':'')+copy[0]+' <b>'+copy[1]+'</b><span>19:42　 ⋮</span></nav><main><article></article><aside></aside></main>';
       const states={};
-      const hass={states,language:lang};
+      const hass={states,language:lang,devices:{},entities:{}};
       const Card=customElements.get('smartrosary-card');
       const weeks=[[4,7,3,6,8,2,5],[2,4,6,3,4,7,8],[6,2,4,0,1,3,5],[2,6,5,4,6,2,4]];
       for (const [i,name] of ['Maria','Thomas','Anna','Luca'].entries()){
         const entity='sensor.demo_'+i;
         const week=Object.fromEntries(weeks[i].map((n,j)=>['2026-12-'+(21+j),n]));
         const rosaries=[126,94,58,37][i],decades=5*rosaries+i;
-        const smartrosary={rosaries,decades,beads:decades*10+rosaries*3,fwVersion:'2.20',week,soc:[86,72,93,64][i],sync:'saved',last_sync:'2026-12-27T18:2'+i+':00Z'};
+        hass.entities[entity]={device_id:name};
+        hass.devices[name]={name:'Smart Rosary',name_by_user:name};
+        const smartrosary={active_slot:i+1,intention_status:i===1?'unconfirmed':'matched',rosaries,decades,beads:decades*10+rosaries*3,fwVersion:'2.20',week,soc:[86,72,93,64][i],sync:'saved',last_sync:'2026-12-27T18:2'+i+':00Z'};
         states[entity]={entity_id:entity,attributes:{friendly_name:name,smartrosary}};
         const card=new Card();
-        card.setConfig({entity,name});
+        card.setConfig({entity});
         document.querySelector('article').append(card);
         card.hass=hass;
       }
@@ -65,6 +67,7 @@ const words = {
       });
     },{lang,copy,theme,logo:!!process.env.HA_LOGO});
     await page.evaluate(()=>Promise.all(Array.from(document.querySelectorAll('smartrosary-card'),c=>c.shadowRoot.querySelector('img').decode())));
+    assert.deepEqual(await page.locator('smartrosary-card strong').allTextContents(),['Maria','Thomas','Anna','Luca']);
     assert.equal(await page.locator('smartrosary-card .column').count(),28);
     assert.ok(await page.evaluate(()=>document.body.scrollHeight<=700 && document.body.scrollWidth<=1258));
     if(out)await page.screenshot({path:path.join(out,lang+'-'+theme+'.png')});
@@ -83,9 +86,9 @@ const words = {
     editor.addEventListener('config-changed',e=>choice=e.detail.config.entity);
     editor.select.selectedIndex=2;
     editor.select.dispatchEvent(new Event('change'));
-    return [card.shadowRoot.querySelectorAll('img').length,choice,document.body.scrollWidth];
+    return [card.shadowRoot.querySelectorAll('img').length,choice,document.body.scrollWidth,editor.select.options[2].text,window.customCards[0].type];
   });
-  assert.deepEqual(result,[1,'sensor.demo_2',320]);
+  assert.deepEqual(result,[1,'sensor.demo_2',320,'Anna','smartrosary-card']);
   assert.deepEqual(errors,[]);
   console.log('Six locales, two themes, four cards and device selection passed.');
  } finally {await browser.close();}

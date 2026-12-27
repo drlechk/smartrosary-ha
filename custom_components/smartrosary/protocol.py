@@ -5,13 +5,14 @@ import json
 import struct
 from collections import Counter
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from bleak import BleakClient, BleakError
 from bleak_retry_connector import establish_connection
+from homeassistant.util import dt as dt_util
 
 SERVICE = "12345678-1234-5678-1234-56789abcdef0"
 INFO = "b8a7a0e2-1a5d-4c1e-9d93-2c9e2b9e10"
+SCHEDULE, ENTRY = INFO + "10", INFO + "11"
 PAIR, STATS, SETTINGS, PARTS, CTRL, UI = (
     INFO + x for x in ("fe", "01", "02", "03", "ff", "12")
 )
@@ -223,6 +224,88 @@ def snapshot(settings, stats, parts, status, sd):
     return {k: v for k, v in result.items() if v is not None}
 
 
+def schedule_status(meta, slots, records, now):
+    """History links to a mystery and decade, never to a slot ID."""
+    result = {
+        "scheduler": "enabled" if meta["auto"] else "disabled",
+        "intention_status": "inactive",
+    }
+    if not slots or not meta["auto"]:
+        return result
+    second = int(now.timestamp())
+
+    def active(slot, at):
+        start, end, _, _ = slot
+        return start <= at and (
+            not meta.get("hideExpired", True)
+            or not end
+            or at < end
+            or (at == end and end % 86400 == 86399)
+        )
+
+    current = max(
+        (
+            (slot[0], i)
+            for i, slot in enumerate(slots)
+            if slot[0] and active(slot, second)
+        ),
+        default=None,
+    )
+    if current is None:
+        return result
+    start, index = current
+    _, _, kind, part = slots[index]
+    result["intention_status"] = "ambiguous"
+    if (
+        meta.get("selected") != index
+        or kind not in range(1, 5)
+        or part not in range(1, 6)
+    ):
+        return result
+    result["active_slot"] = index + 1
+    if records is None:
+        result["intention_status"] = "unavailable_data"
+        return result
+    result["intention_status"] = "unconfirmed"
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    for stamp, flags in struct.iter_unpack("<IB", records):
+        if not max(start, midnight) <= stamp <= second or flags != (
+            kind << 5 | part << 2 | 1
+        ):
+            continue
+        if any(
+            i != index and active(slot, stamp) and slot[2:] == (kind, part)
+            for i, slot in enumerate(slots)
+        ):
+            result["intention_status"] = "ambiguous"
+            continue
+        result.update(intention_status="matched", matched_at=stamp)
+        break
+    return result
+
+
+async def read_schedule(client, records, now):
+    meta = await read_json(client, SCHEDULE)
+    total = count(meta.get("count"))
+    if total is None or total > 32 or type(meta.get("auto")) is not bool:
+        raise BadData
+    slots = []
+    if meta["auto"] and total:
+        if not meta.get("present") or not client.services.get_characteristic(ENTRY):
+            raise BadData
+        for index in range(total):
+            # Read cursor only. Skip descriptions and discard returned titles.
+            await client.write_gatt_char(
+                ENTRY, struct.pack("<HH", index, 65535), response=True
+            )
+            data = await read_json(client, ENTRY)
+            slot = tuple(count(data.get(k)) for k in ("start", "end", "set", "part"))
+            if not data.get("present") or data.get("index") != index or None in slot:
+                raise BadData
+            slots.append(slot)
+    return schedule_status(meta, slots, records, now)
+
+
 async def collect(client):
     settings = await read_json(client, SETTINGS)
     stats = await read_json(client, STATS)
@@ -234,16 +317,24 @@ async def collect(client):
     status = await command(client, "device.status.get")
     sd = await command(client, "sd.get") if status.get("sd") == 1 else {}
     data = snapshot(settings, stats, parts, status, sd)
+    records = None
     if all(client.services.get_characteristic(c) for c in (H_CTRL, H_DATA, H_STATUS)):
         try:
             async with asyncio.timeout(12):
                 records = await history(client)
-            summary = summarize(records, datetime.now(ZoneInfo("Europe/Berlin")))
+            summary = summarize(records, dt_util.now())
             for k, v in summary.items():
                 if v is not None:
                     data.setdefault(k, v)
         except (BleakError, TimeoutError, BadData):
             # History is optional. Do not claim an empty week if unavailable.
+            pass
+    data["intention_status"] = "unavailable_data"
+    if client.services.get_characteristic(SCHEDULE):
+        try:
+            async with asyncio.timeout(9):
+                data.update(await read_schedule(client, records, dt_util.now()))
+        except (BleakError, TimeoutError, BadData):
             pass
     return data
 

@@ -30,6 +30,9 @@ DURATIONS = (
 )
 KEYS = (
     "last_sync",
+    "intention_status",
+    "active_slot",
+    "scheduler",
     "sync",
     "soc",
     "rssi",
@@ -62,7 +65,7 @@ class RosarySensor(CoordinatorEntity, SensorEntity):
             name=entry.title,
             manufacturer="Smart Rosary",
         )
-        self._attr_icon = "mdi:rosary" if key in TOTALS else "mdi:circle-outline"
+        self._attr_icon = "mdi:cross" if key in TOTALS else "mdi:circle-outline"
         if key in ("last_sync", "last_prayer"):
             self._attr_device_class = Class.TIMESTAMP
             self._attr_icon = "mdi:clock-outline"
@@ -88,9 +91,17 @@ class RosarySensor(CoordinatorEntity, SensorEntity):
                 State.MEASUREMENT if key.startswith("avg") else State.TOTAL_INCREASING
             )
             self._attr_icon = "mdi:timer-outline"
-        elif key in ("sd", "sync", "mystery"):
+        elif key in ("sd", "sync", "mystery", "scheduler", "intention_status"):
             self._attr_device_class = Class.ENUM
             self._attr_options = {
+                "scheduler": ["enabled", "disabled"],
+                "intention_status": [
+                    "matched",
+                    "unconfirmed",
+                    "ambiguous",
+                    "inactive",
+                    "unavailable_data",
+                ],
                 "sync": [
                     "waiting",
                     "reading",
@@ -111,6 +122,8 @@ class RosarySensor(CoordinatorEntity, SensorEntity):
                 ],
             }[key]
             self._attr_icon = {
+                "scheduler": "mdi:calendar-clock",
+                "intention_status": "mdi:calendar-check",
                 "sd": "mdi:micro-sd",
                 "sync": "mdi:bluetooth",
                 "mystery": "mdi:book-open-variant",

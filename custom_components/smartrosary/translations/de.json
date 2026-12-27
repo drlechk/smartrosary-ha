@@ -2,14 +2,14 @@
   "config": {
     "flow_title": "Smart Rosary · {name}",
     "step": {
-      "user": {
+      "confirm": {
+        "description": "Bestätige die Kopplung mit {name} hier und tippe dann am Rosary auf Erlauben. Ein App-Platz wird belegt."
+      },
+      "choose": {
         "description": "Wähle deinen eingeschalteten Rosary.",
         "data": {
           "address": "Gerät"
         }
-      },
-      "confirm": {
-        "description": "Bestätige die Kopplung mit {name} hier und tippe dann am Rosary auf Erlauben. Ein App-Platz wird belegt."
       }
     },
     "error": {
@@ -18,10 +18,12 @@
       "unsupported": "Nicht unterstützt."
     },
     "abort": {
-      "no_devices_found": "Kein neuer Rosary in Reichweite.",
       "already_configured": "Bereits eingerichtet.",
       "not_supported": "Nicht unterstützt.",
       "reauth_successful": "Kopplung erneuert."
+    },
+    "progress": {
+      "scanning": "Jetzt den Rosary einschalten. Die Bluetooth-Suche läuft, bis ein neuer Rosary gefunden wird oder du abbrichst."
     }
   },
   "entity": {
@@ -118,6 +120,40 @@
       },
       "totalrosaryms": {
         "name": "Gesamtdauer der Rosenkränze"
+      },
+      "scheduler": {
+        "name": "Zeitplan",
+        "state": {
+          "enabled": "Ein",
+          "disabled": "Aus"
+        }
+      },
+      "active_slot": {
+        "name": "Aktiver Platz"
+      },
+      "intention_status": {
+        "name": "Heutiges Anliegen",
+        "state": {
+          "matched": "Passender Eintrag",
+          "unconfirmed": "Kein passender Eintrag",
+          "ambiguous": "Nicht eindeutig",
+          "inactive": "Kein aktives Anliegen",
+          "unavailable_data": "Daten fehlen"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Jetzt aktualisieren"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Abrufintervall in Minuten (0 für einmal pro Einschaltphase)"
+        }
       }
     }
   }

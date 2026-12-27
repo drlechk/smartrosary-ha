@@ -10,60 +10,86 @@ https://github.com/drlechk/smartrosary-ha
 
 ![Four Smart Rosary cards with illustrative household data](docs/family.webp)
 
+[**Automation · Blueprint**](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdrlechk%2Fsmartrosary-ha%2Fblob%2Fmain%2Fblueprints%2Fsmartrosary-reminder.yaml) · [YAML](blueprints/smartrosary-reminder.yaml)
+
 ## Deutsch
 
 1. Du brauchst Home Assistant ab 2026.12, Bluetooth mit aktiver Verbindung oder einen passenden Proxy und einen Rosary mit App-Kopplung. Getestetes Protokoll der Firmware 2.20.
 2. Öffne HACS → ⋮ → Benutzerdefinierte Repositories. Füge die Adresse oben als **Integration** hinzu. Lade **Smart Rosary** herunter und starte Home Assistant neu.
 3. Schalte den Rosary ein und trenne andere Bluetooth-Verbindungen. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Smart Rosary**. Wähle dein Gerät, bestätige und tippe am Rosary auf **Erlauben**. Die Kopplung belegt einen von vier App-Plätzen.
-4. Lade die Browserseite neu. Wähle im Dashboard **Bearbeiten → Karte hinzufügen → Smart Rosary**. Wähle den Sensor **Letzter Abruf** und gib der Karte einen Namen. Wiederhole die Kopplung und die Karte für jedes Familienmitglied mit eigenem Rosary.
-5. Die Karte zeigt die letzten Werte und sieben Tage mit Verlaufseinträgen. Nach 45 Sekunden Funkpause löst die nächste Erkennung einen neuen Abruf aus. Sehr kurze Neustarts können unerkannt bleiben. Der Rosary bleibt nach der Übertragung frei. Bei widerrufener Freigabe bestätige die erneute Kopplung in Home Assistant.
+4. Die Suche wartet, bis du den Rosary einschaltest. Lade die Seite nach dem Neustart neu. Öffne **Dashboard → Bearbeiten → Karte hinzufügen → Smart Rosary**, wähle deinen Rosary und speichere. Ein eigener Kartenname ist optional.
+5. Bei Erkennung und danach jede Minute bei frischen Signalen erfolgt ein kurzer Abruf. Unter **Konfigurieren** sind 0 (nur bei Erkennung), 1, 5, 15 und 30 Minuten möglich. **Jetzt aktualisieren** fordert einen Abruf an. Eine Funkpause ab 45 Sekunden gilt als neuer Start.
+
+**[Erinnerung einrichten](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdrlechk%2Fsmartrosary-ha%2Fblob%2Fmain%2Fblueprints%2Fsmartrosary-reminder.yaml)**
+
+Wähle **Letzter Abruf** und z. B. 20 Uhr. Home Assistant meldet, wenn heute Daten fehlen oder beim letzten Abruf kein passendes Gesätz vorlag. Ohne aktiven Zeitplan oder bei passendem Eintrag bleibt es still, sofern heute Daten vorliegen. Die Karte zeigt den letzten Stand. Optional kannst du bei den weiteren Aktionen einen eingerichteten Echo mit der Nachricht `{{ reminder }}` auswählen. Die Firmware speichert keine Anliegen-ID. Ein passender Eintrag ist ein Hinweis anhand von Tag, Geheimnis, Gesätz und Anliegen-Markierung. Mehrdeutige Zuordnungen oder fehlende Daten lösen eine Prüfmeldung aus.
 
 ## English
 
 1. Use Home Assistant 2026.12 or newer, a Bluetooth adapter or proxy supporting active connections and a rosary with app pairing. The simulated protocol matches firmware 2.20.
 2. Open HACS → ⋮ → Custom repositories. Add the URL above as an **Integration**. Download **Smart Rosary** and restart Home Assistant.
 3. Power on the rosary and disconnect other Bluetooth clients. Open **Settings → Devices & services → Add integration → Smart Rosary**. Choose your device, confirm and tap **Allow** on the rosary. This uses one of four app slots.
-4. Reload the browser. Edit your dashboard, add **Smart Rosary**, select the **Last sync** sensor and name the card. Pair each family member’s rosary separately and add one card per device.
-5. Last values and seven days of history counts stay visible. A new advertisement after 45 seconds of silence starts a fresh read. Very quick restarts can be missed. The connection closes after sync. If access is revoked, confirm reauthentication in Home Assistant.
+4. Setup keeps looking while you turn on your rosary. Refresh the browser, then open **Dashboard → Edit → Add card → Smart Rosary**. Choose your rosary and save. A custom name is optional.
+5. Reads on discovery and every minute with fresh signals. Configure 0 (on discovery only), 1, 5, 15 or 30 minutes or use **Refresh now**. A gap of 45 seconds counts as a new wake.
+
+**[Import reminder](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdrlechk%2Fsmartrosary-ha%2Fblob%2Fmain%2Fblueprints%2Fsmartrosary-reminder.yaml)**
+
+Select **Last sync** and a time such as 20:00. Home Assistant reports missing data today or no matching decade at the last sync. With fresh data it stays quiet for an inactive schedule or a match. The card shows the last snapshot. An optional action can announce `{{ reminder }}` on a configured Echo. Firmware history carries no intention ID. A match is inferred from date, mystery, decade and the intention flag. Ambiguity or missing detail produces a check notice.
 
 ## Polski
 
 1. Potrzebujesz Home Assistant 2026.12 lub nowszego, adaptera Bluetooth lub proxy obsługującego aktywne połączenia i różańca z parowaniem aplikacji. Symulacja obejmuje protokół 2.20.
 2. W HACS → ⋮ → Repozytoria niestandardowe dodaj powyższy adres jako **Integrację**. Pobierz **Smart Rosary** i uruchom ponownie Home Assistant.
 3. Włącz różaniec i rozłącz pozostałe połączenia Bluetooth. Wybierz **Ustawienia → Urządzenia i usługi → Dodaj integrację → Smart Rosary**. Wskaż urządzenie, potwierdź i dotknij **Zezwól** na różańcu. Zajmie to jedno z czterech miejsc.
-4. Odśwież stronę. W edycji pulpitu dodaj kartę **Smart Rosary**, wybierz czujnik **Ostatni odczyt** i nadaj karcie nazwę. Dla każdej osoby sparuj osobny różaniec i dodaj kartę.
-5. Ostatnie wartości i wykres wpisów z siedmiu dni pozostają widoczne. Nowy odczyt następuje po 45 sekundach ciszy radiowej. Bardzo krótki restart może pozostać niezauważony. Po odczycie połączenie zostaje zamknięte. Po cofnięciu zgody potwierdź ponowne parowanie.
+4. Wyszukiwanie trwa do włączenia różańca. Odśwież stronę, wybierz **Panel → Edytuj → Dodaj kartę → Smart Rosary**, wybierz różaniec i zapisz. Nazwa jest opcjonalna.
+5. Odczyt po wykryciu i co minutę przy świeżym sygnale. Ustaw 0 (tylko po wykryciu), 1, 5, 15 lub 30 minut albo wybierz **Odśwież teraz**. Przerwa 45 sekund oznacza nowe uruchomienie.
+
+**[Importuj przypomnienie](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdrlechk%2Fsmartrosary-ha%2Fblob%2Fmain%2Fblueprints%2Fsmartrosary-reminder.yaml)**
+
+Wybierz **Ostatni odczyt** i np. 20:00. Home Assistant powiadomi o braku odczytu dzisiaj lub pasującej dziesiątki. Karta pokazuje ostatni odczyt. Możesz wysłać `{{ reminder }}` do skonfigurowanego Echo. Historia nie zawiera identyfikatora intencji. Dopasowanie opiera się na dniu, tajemnicy, dziesiątce i znaczniku intencji. Niepewność powoduje prośbę o sprawdzenie.
 
 ## Français
 
 1. Prévoyez Home Assistant 2026.12 ou ultérieur, un adaptateur ou proxy Bluetooth acceptant les connexions actives et un chapelet compatible avec le jumelage d’applications. Le protocole simulé est celui de la version 2.20.
 2. Dans HACS → ⋮ → Dépôts personnalisés, ajoutez l’adresse ci-dessus comme **Intégration**. Téléchargez **Smart Rosary** et redémarrez Home Assistant.
 3. Allumez le chapelet et fermez les autres connexions Bluetooth. Dans **Paramètres → Appareils et services → Ajouter une intégration → Smart Rosary**, choisissez votre appareil, confirmez et touchez **Autoriser** sur le chapelet. Une des quatre places sera utilisée.
-4. Actualisez la page. Modifiez le tableau de bord, ajoutez la carte **Smart Rosary**, choisissez le capteur **Dernier relevé** et nommez la carte. Répétez pour chaque chapelet de la famille.
-5. Les valeurs et le nombre d’entrées sur sept jours restent visibles. Après 45 secondes de silence radio, la prochaine détection déclenche une lecture puis une déconnexion. Un redémarrage rapide peut passer inaperçu. Si l’autorisation est révoquée, confirmez à nouveau le jumelage.
+4. La recherche reste active pendant que vous allumez le chapelet. Actualisez la page. Dans **Tableau de bord → Modifier → Ajouter une carte → Smart Rosary**, choisissez votre chapelet et enregistrez. Le nom est facultatif.
+5. Lecture à la détection et chaque minute si le signal est récent. Choisissez 0 (à la détection), 1, 5, 15 ou 30 minutes ou **Actualiser**. Une pause de 45 secondes marque un nouveau démarrage.
+
+**[Importer le rappel](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdrlechk%2Fsmartrosary-ha%2Fblob%2Fmain%2Fblueprints%2Fsmartrosary-reminder.yaml)**
+
+Choisissez **Dernier relevé** et par exemple 20 h. Home Assistant signale une absence de données du jour ou de dizaine correspondante. La carte montre le dernier relevé. Vous pouvez envoyer `{{ reminder }}` à un Echo configuré. L’historique ne contient pas d’identifiant d’intention. La correspondance repose sur le jour, le mystère, la dizaine et le marqueur d’intention. En cas de doute, vérifiez le relevé.
 
 ## Español
 
 1. Necesitas Home Assistant 2026.12 o posterior, un adaptador o proxy Bluetooth con conexiones activas y un rosario con vinculación de aplicaciones. La simulación utiliza el protocolo 2.20.
 2. En HACS → ⋮ → Repositorios personalizados, añade la dirección anterior como **Integración**. Descarga **Smart Rosary** y reinicia Home Assistant.
 3. Enciende el rosario y cierra las demás conexiones Bluetooth. Ve a **Ajustes → Dispositivos y servicios → Añadir integración → Smart Rosary**. Elige el dispositivo, confirma y pulsa **Permitir** en el rosario. Se ocupa una de las cuatro plazas.
-4. Recarga la página. Edita el panel, añade la tarjeta **Smart Rosary**, selecciona el sensor **Última lectura** y dale un nombre. Repite el proceso con el rosario de cada familiar.
-5. Se conservan los valores y el recuento de registros de siete días. Tras 45 segundos sin señal, la próxima detección inicia la lectura y después se desconecta. Un reinicio rápido puede pasar inadvertido. Si se revoca el acceso, confirma la vinculación de nuevo.
+4. La búsqueda continúa mientras enciendes el rosario. Recarga la página y abre **Panel → Editar → Añadir tarjeta → Smart Rosary**. Elige el rosario y guarda. El nombre es opcional.
+5. Lectura al detectar y cada minuto con señal reciente. Configura 0 (solo al detectar), 1, 5, 15 o 30 minutos o pulsa **Actualizar ahora**. Una pausa de 45 segundos se considera un nuevo inicio.
+
+**[Importar recordatorio](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdrlechk%2Fsmartrosary-ha%2Fblob%2Fmain%2Fblueprints%2Fsmartrosary-reminder.yaml)**
+
+Selecciona **Última lectura** y por ejemplo las 20:00. Home Assistant avisa si faltan datos de hoy o una decena coincidente. La tarjeta muestra la última lectura. Puedes enviar `{{ reminder }}` a un Echo configurado. El historial no incluye el identificador de la intención. Se comparan el día, misterio, decena y marca de intención. Si hay dudas se solicita una comprobación.
 
 ## Português
 
 1. Usa o Home Assistant 2026.12 ou posterior, um adaptador ou proxy Bluetooth com ligações ativas e um terço com emparelhamento de aplicações. A simulação usa o protocolo 2.20.
 2. Em HACS → ⋮ → Repositórios personalizados, adiciona o endereço acima como **Integração**. Transfere o **Smart Rosary** e reinicia o Home Assistant.
 3. Liga o terço e fecha as outras ligações Bluetooth. Abre **Definições → Dispositivos e serviços → Adicionar integração → Smart Rosary**. Escolhe o dispositivo, confirma e toca em **Permitir** no terço. É ocupada uma das quatro vagas.
-4. Atualiza a página. Edita o painel, adiciona o cartão **Smart Rosary**, seleciona o sensor **Última leitura** e dá um nome ao cartão. Repete com o terço de cada pessoa da família.
-5. Os valores e o número de registos de sete dias ficam visíveis. Após 45 segundos sem sinal, a próxima deteção inicia a leitura e depois desliga-se. Um reinício rápido pode passar despercebido. Se a autorização for revogada, confirma o emparelhamento de novo.
+4. A pesquisa continua enquanto ligas o terço. Atualiza a página e abre **Painel → Editar → Adicionar cartão → Smart Rosary**. Escolhe o terço e guarda. O nome é opcional.
+5. Leitura ao detetar e a cada minuto com sinal recente. Configura 0 (só ao detetar), 1, 5, 15 ou 30 minutos ou usa **Atualizar agora**. Uma pausa de 45 segundos conta como novo arranque.
+
+**[Importar lembrete](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdrlechk%2Fsmartrosary-ha%2Fblob%2Fmain%2Fblueprints%2Fsmartrosary-reminder.yaml)**
+
+Seleciona **Última leitura** e por exemplo as 20:00. O Home Assistant avisa se faltarem dados de hoje ou uma dezena correspondente. O cartão mostra a última leitura. Podes enviar `{{ reminder }}` para um Echo configurado. O histórico não inclui o identificador da intenção. Comparam-se dia, mistério, dezena e marca de intenção. Em caso de dúvida é pedida uma verificação.
 
 ## Technical notes
 
 This is a community custom integration with a bundled Lovelace card. For manual installation copy `custom_components/smartrosary` into the corresponding Home Assistant config directory and restart. The card registers automatically as `custom:smartrosary-card`. Its entity is the timestamp sensor with a `smartrosary` attribute. The other sensors remain available to native cards and automations.
 
-Pairing requires physical approval. A random grant is stored in the config entry. Subsequent connections only check the existing grant. Removing an entry deletes the stored snapshot. Revoke its pairing slot on the rosary too. The integration does not reset counters or write settings. Individual history records are reduced in memory to daily counts in the Dashboard’s Europe/Berlin calendar. No intention text is requested. Compact or older firmware may omit fields. A total can differ from the history chart because the chart counts entries, including individual decades. The last successful sync time identifies the snapshot. Radio dropouts and another client holding the device can resemble a power cycle.
+Pairing requires physical approval. A random grant is stored in the config entry. Subsequent connections only check the existing grant. Removing an entry deletes the stored snapshot. Revoke its pairing slot on the rosary too. The integration does not reset counters or write settings. Individual history records are reduced in memory to daily counts in the Home Assistant time zone. The schedule reader uses the read cursor and skips descriptions. Text returned with metadata is discarded. History entries have no stable intention ID, and edits made after prayer can affect attribution. A successful read confirms a transfer, not a particular power-on time. Compact or older firmware may omit fields. A total can differ from the history chart because the chart counts entries, including individual decades. The last successful sync time identifies the snapshot. Radio dropouts and another client holding the device can resemble a power cycle.
 
-Prayer history is personal. Share dashboards only with the household members who agreed to share their data. Protect Home Assistant backups and the recorder database. The example uses simulated data. Hardware verification is pending.
+Prayer history is personal. Share dashboards only with the household members who agreed to share their data. Protect Home Assistant backups and the recorder database. The example uses simulated data. Firmware 2.20 was observed synchronizing on a real device with 0.1.0. The new scheduler and configurable intervals still need a live check. The blueprint defaults to German. Its three messages can be customized during import. Each rosary needs its own automation. The reminder reports the saved state, including when a later prayer has not synced yet.
 
 Run `python -m pip install -r requirements-test.txt` under Python 3.14 and `python -m pytest -q`. For the card install Playwright for Node and Chromium and run `node tests/card.cjs`. Smart Rosary branding and code follow the [project license](LICENSE). Home Assistant and its [logo](https://github.com/home-assistant/assets/tree/master/logo) belong to the Open Home Foundation.

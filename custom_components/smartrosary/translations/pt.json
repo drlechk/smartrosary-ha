@@ -2,14 +2,14 @@
   "config": {
     "flow_title": "Smart Rosary · {name}",
     "step": {
-      "user": {
+      "confirm": {
+        "description": "Confirma a ligação com {name} e toca em Permitir no terço. Será ocupada uma vaga de aplicação."
+      },
+      "choose": {
         "description": "Escolhe o terço ligado.",
         "data": {
           "address": "Dispositivo"
         }
-      },
-      "confirm": {
-        "description": "Confirma a ligação com {name} e toca em Permitir no terço. Será ocupada uma vaga de aplicação."
       }
     },
     "error": {
@@ -18,10 +18,12 @@
       "unsupported": "Não suportado."
     },
     "abort": {
-      "no_devices_found": "Não há novos terços por perto.",
       "already_configured": "Já configurado.",
       "not_supported": "Não suportado.",
       "reauth_successful": "Ligação renovada."
+    },
+    "progress": {
+      "scanning": "Liga o terço agora. A pesquisa Bluetooth continua até encontrar um novo terço ou até cancelares."
     }
   },
   "entity": {
@@ -118,6 +120,40 @@
       },
       "totalrosaryms": {
         "name": "Duração total dos terços"
+      },
+      "scheduler": {
+        "name": "Agendamento",
+        "state": {
+          "enabled": "Ativo",
+          "disabled": "Inativo"
+        }
+      },
+      "active_slot": {
+        "name": "Posição ativa"
+      },
+      "intention_status": {
+        "name": "Intenção de hoje",
+        "state": {
+          "matched": "Registo correspondente",
+          "unconfirmed": "Sem registo correspondente",
+          "ambiguous": "Ambíguo",
+          "inactive": "Sem intenção ativa",
+          "unavailable_data": "Faltam dados"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Atualizar agora"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Intervalo em minutos (0 para uma leitura ao ligar)"
+        }
       }
     }
   }
