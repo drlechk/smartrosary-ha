@@ -57,6 +57,23 @@ const progress = {
     "stale": "Sem leitura de hoje"
   }
 };
+const views=['overview','week','intentions','compact'];
+const viewLabels={
+ de:['Ansicht','Übersicht','Wochenverlauf','Anliegen','Kompakt'],
+ en:['View','Overview','Weekly history','Intentions','Compact'],
+ fr:['Vue','Aperçu','Semaine','Intentions','Compacte'],
+ es:['Vista','Resumen','Semana','Intenciones','Compacta'],
+ pt:['Vista','Resumo','Semana','Intenções','Compacta'],
+ pl:['Widok','Przegląd','Tydzień','Intencje','Kompaktowy']
+};
+const prayerLabels={
+  de:['Aktuell','Zuletzt mit Anliegen gebetet','Laut Zeitplan','Anliegen nicht eindeutig zuordenbar'],
+  en:['Current','Last prayed with an intention','From schedule','Intention could not be identified'],
+  pl:['Teraz','Ostatnia modlitwa w intencji','Według planu','Nie można ustalić intencji'],
+  fr:['En cours','Dernière prière avec intention','Selon le calendrier','Intention non identifiable'],
+  es:['Actual','Última oración con intención','Según el calendario','No se puede identificar la intención'],
+  pt:['Atual','Última oração com intenção','Segundo o calendário','Não foi possível identificar a intenção']
+};
 function title(hass,state){
   const device=hass.devices?.[hass.entities?.[state?.entity_id]?.device_id];
   return device?.name_by_user || device?.name || state?.attributes.friendly_name || state?.entity_id || 'Smart Rosary';
@@ -65,7 +82,7 @@ const devices = hass => Object.values(hass.states).filter(s=>s.attributes?.smart
 class SmartRosaryCard extends HTMLElement {
   static getStubConfig(hass) {return {entity:devices(hass)[0]?.entity_id||''};}
   static getConfigElement() {return document.createElement('smartrosary-editor');}
-  getCardSize() {return 6;}
+  getCardSize() {return ({week:4,intentions:3,compact:2})[this.config?.view]||7;}
   getGridOptions() {return {columns:12,rows:'auto',min_columns:6};}
   setConfig(config) {this.config=config;this.previous=null;if(this.home)this.hass=this.home;}
   constructor(){
@@ -78,7 +95,7 @@ class SmartRosaryCard extends HTMLElement {
       .name{flex:1;min-width:0}strong,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       strong{font-size:20px;line-height:1.35}small,footer,.tick{font-size:12px;color:var(--secondary-text-color);line-height:1.45}
       .intention{font-weight:600;color:var(--primary-text-color);white-space:normal;overflow-wrap:anywhere}
-      .status{white-space:normal;overflow-wrap:anywhere}
+      .prayed{border-top:1px solid var(--divider-color,#8883);padding:9px 0}.prayed span{display:block;color:var(--primary-text-color);font-size:14px;font-weight:600}.prayed,.status{white-space:normal;overflow-wrap:anywhere}
       .battery{display:flex;align-items:center;gap:6px;color:var(--primary-text-color);font-size:14px;font-weight:600}
       .cell{width:20px;height:10px;border:1.6px solid currentColor;border-radius:3px;padding:2px;box-sizing:content-box}
       .cell i{display:block;height:100%;background:#35b692;border-radius:1px}
@@ -92,6 +109,12 @@ class SmartRosaryCard extends HTMLElement {
       .column:last-child small{color:var(--primary-text-color);font-weight:bold}
       footer{justify-content:space-between;border-top:1px solid var(--divider-color,#8883);padding-top:10px;flex-wrap:wrap;gap:4px}
       .meta{display:flex;justify-content:space-between;align-items:center;gap:5px}
+      ha-card:not([data-view="overview"]) .totals,
+      [data-view="week"] :is(.prayed,.intention,.status),
+      [data-view="intentions"] :is(.meta,.week),
+      [data-view="compact"] :is(.meta,.week,.prayed,.intention,.status){display:none}
+      ha-card:not([data-view="overview"]) header{margin-bottom:12px}
+      [data-view="week"] .column{min-height:84px}
       [hidden]{display:none}
       @container(max-width:305px){.totals div{padding:9px 5px}.totals{gap:4px}small{font-size:11px}strong{font-size:17px}}
       </style>
@@ -100,6 +123,7 @@ class SmartRosaryCard extends HTMLElement {
       <div class="battery"><span class="cell"><i></i></span><span></span></div></header>
       <div class="totals"><div><b></b><small></small></div><div><b></b><small></small></div><div><b></b><small></small></div></div>
       <div class="meta"><small></small><small></small></div><div class="week"></div>
+      <small class="prayed" hidden><time></time><span></span></small>
       <footer><span></span><span></span></footer></ha-card>`;
   }
   set hass(hass){
@@ -114,15 +138,29 @@ class SmartRosaryCard extends HTMLElement {
     this.previous=state;this.language=hass.language;
     const d=state?.attributes.smartrosary||{}, t=labels(hass);
     const q=s=>this.shadowRoot.querySelector(s);
+    const view=views.includes(this.config?.view)?this.config.view:'overview';
+    q('ha-card').dataset.view=view;
     const num=v=>v==null?'–':v.toLocaleString(hass.language);
     q('strong').textContent=this.config?.name||deviceName;
     const last=d.last_sync && new Date(d.last_sync);
     const fresh=last && day.format(last)===today;
     const words=progress[hass.language?.split('-')[0]]||progress.en;
     const note=fresh ? words[d.intention_status] : words.stale;
-    const intention=fresh && d.active_slot ? state?.attributes.intention_title : null;
+    const details=view==='overview'||view==='intentions';
+    const intention=details && fresh && d.active_slot ? state?.attributes.intention_title : null;
     q('.intention').hidden=!intention;
-    q('.intention').textContent=intention||'';
+    const labelsForPrayer=prayerLabels[hass.language?.split('-')[0]]||prayerLabels.en;
+    q('.intention').textContent=intention ? labelsForPrayer[0]+' · '+intention : '';
+    const prayed=d.prayed_at && new Date(d.prayed_at*1000);
+    const valid=details && prayed && Number.isFinite(prayed.getTime()) && prayed<=last;
+    const historical=state?.attributes.prayed_title;
+    const time=q('.prayed time');
+    q('.prayed').hidden=!valid;
+    time.dateTime=valid?prayed.toISOString():'';
+    time.textContent=valid ? labelsForPrayer[1]+' · '+new Intl.DateTimeFormat(hass.language,{
+      timeZone:hass.config?.time_zone,dateStyle:'medium',timeStyle:'short'
+    }).format(prayed) : '';
+    q('.prayed span').textContent=valid ? (historical ? labelsForPrayer[2]+' · '+historical : labelsForPrayer[3]) : '';
     q('.status').textContent=note && (!fresh || d.intention_status!=='inactive') ? note : 'Smart Rosary'+(d.fwVersion?' · '+d.fwVersion:'');
     q('.battery').hidden=d.soc==null;
     q('.cell i').style.width=d.soc+'%';
@@ -146,14 +184,14 @@ class SmartRosaryCard extends HTMLElement {
         item.title=format(date,short)+' · '+num(value);
         item.setAttribute('aria-label',item.title);
         item.innerHTML='<i></i><small></small>';
-        item.firstChild.style.height=Math.max(2,value/max*42)+'px';
+        item.firstChild.style.height=Math.max(2,value/max*(view==='week'?66:42))+'px';
         item.lastChild.textContent=format(date,{weekday:'short'});
         q('.week').append(item);
       }
     }
     const status={revoked:t[6],reading:t[9],retry:t[10],unsupported:t[11]};
     q('footer span').textContent=status[d.sync]||(last?t[4]:t[5]);
-    q('footer span:last-child').textContent=last?last.toLocaleString(hass.language,{dateStyle:'short',timeStyle:'short'}):'';
+    q('footer span:last-child').textContent=last?last.toLocaleString(hass.language,{timeZone:hass.config?.time_zone,dateStyle:'short',timeStyle:'short'}):'';
   }
 }
 class SmartRosaryEditor extends HTMLElement {
@@ -163,15 +201,24 @@ class SmartRosaryEditor extends HTMLElement {
     if(!this.home||!this.config)return;
     const t=labels(this.home);
     if(!this.select){
-      this.innerHTML='<label><span></span> <select required></select></label><p><label><span></span> <input></label></p>';
+      this.innerHTML='<style>smartrosary-editor label{display:grid;gap:6px}smartrosary-editor :is(select,input){font:inherit;background:var(--card-background-color);color:inherit;border:1px solid var(--divider-color,#9998);padding:12px;border-radius:10px;width:100%;box-sizing:border-box}</style><label><span></span> <select required></select></label><p><label><span></span> <input></label></p><label><span class="view-label"></span><select class="view"></select></label>';
       this.select=this.querySelector('select');
       const name=this.querySelector('input');
-      this.select.onchange=name.onchange=()=>{
+      this.view=this.querySelector('.view');
+      this.select.onchange=name.onchange=this.view.onchange=()=>{
+        this.config={...this.config,view:this.view.value};
         this.config={...this.config,entity:this.select.value};
         if(name.value.trim())this.config.name=name.value.trim();else delete this.config.name;
         this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:this.config},bubbles:true,composed:true}));
       };
     }
+    const names=viewLabels[this.home.language?.split('-')[0]]||viewLabels.en;
+    if(names!==this.names){
+      this.names=names;
+      this.querySelector('.view-label').textContent=names[0];
+      this.view.replaceChildren(...views.map((v,i)=>new Option(names[i+1],v)));
+    }
+    this.view.value=views.includes(this.config.view)?this.config.view:'overview';
     this.querySelector('span').textContent=t[7];
     this.querySelector('p span').textContent=t[8];
     const list=devices(this.home);

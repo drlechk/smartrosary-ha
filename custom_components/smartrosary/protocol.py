@@ -282,11 +282,57 @@ def schedule_status(meta, slots, records, now):
             i != index and active(slot, stamp) and slot[2:] == (kind, part)
             for i, slot in enumerate(slots)
         ):
-            result["intention_status"] = "ambiguous"
+            if "matched_at" not in result:
+                result["intention_status"] = "ambiguous"
             continue
-        result.update(intention_status="matched", matched_at=stamp)
-        break
+        result.update(
+            intention_status="matched",
+            matched_at=max(stamp, result.get("matched_at", 0)),
+        )
     return result
+
+
+def last_intention(records, now):
+    """The device timestamps the completion, even if the schedule is unavailable."""
+    if not records:
+        return {}
+    second = int(now.timestamp())
+    latest = max(
+        (
+            (stamp, flags)
+            for stamp, flags in struct.iter_unpack("<IB", records)
+            if flags & 3 == 1 and 1577836800 <= stamp <= second
+        ),
+        default=None,
+    )
+    if latest is None:
+        return {}
+    stamp, flags = latest
+    return {
+        "prayed_at": stamp,
+        "prayed_set": flags >> 5,
+        "prayed_part": (flags >> 2) & 7,
+    }
+
+
+def prayed_title(prayer, slots, titles):
+    """Only suggest a name for one distinct time-bounded match in this schedule."""
+    if (
+        not prayer
+        or prayer["prayed_set"] not in range(1, 5)
+        or prayer["prayed_part"] not in range(1, 6)
+    ):
+        return None
+    stamp = prayer["prayed_at"]
+    matches = [
+        titles[i]
+        for i, (start, end, group, part) in enumerate(slots)
+        if start
+        and start <= stamp
+        and (not end or stamp < end or stamp == end and end % 86400 == 86399)
+        and (group, part) == (prayer["prayed_set"], prayer["prayed_part"])
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 async def read_schedule(client, records, now):
@@ -294,13 +340,13 @@ async def read_schedule(client, records, now):
     total = count(meta.get("count"))
     if total is None or total > 32 or type(meta.get("auto")) is not bool:
         raise BadData
-    selected_title = ""
+    titles = []
     slots = []
     if meta["auto"] and total:
         if not meta.get("present") or not client.services.get_characteristic(ENTRY):
             raise BadData
         for index in range(total):
-            # Read cursor only. Skip descriptions and only retain the active title.
+            # Read cursor only. Skip descriptions. Keep unrelated titles out of the snapshot.
             await client.write_gatt_char(
                 ENTRY, struct.pack("<HH", index, 65535), response=True
             )
@@ -308,12 +354,18 @@ async def read_schedule(client, records, now):
             slot = tuple(count(data.get(k)) for k in ("start", "end", "set", "part"))
             if not data.get("present") or data.get("index") != index or None in slot:
                 raise BadData
-            if index == meta.get("selected") and isinstance(data.get("title"), str):
-                selected_title = data["title"].strip()[:128]
+            titles.append(
+                data["title"].strip()[:128]
+                if isinstance(data.get("title"), str)
+                else ""
+            )
             slots.append(slot)
     result = schedule_status(meta, slots, records, now)
-    if selected_title and "active_slot" in result:
-        result["intention_title"] = selected_title
+    if "active_slot" in result and titles[result["active_slot"] - 1]:
+        result["intention_title"] = titles[result["active_slot"] - 1]
+    title = prayed_title(last_intention(records, now), slots, titles)
+    if title:
+        result["prayed_title"] = title
     return result
 
 
@@ -360,6 +412,7 @@ async def collect(client):
         except (BleakError, TimeoutError, BadData):
             # History is optional. Do not claim an empty week if unavailable.
             pass
+    data.update(last_intention(records, dt_util.now()))
     data["intention_status"] = "unavailable_data"
     if client.services.get_characteristic(SCHEDULE):
         try:

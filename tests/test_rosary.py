@@ -318,6 +318,19 @@ async def test_scheduler():
     assert result["active_slot"] == 1 and result["intention_status"] == "matched"
     assert "sensitive" not in repr(result)
     assert result["intention_title"] == "Sample title"
+    assert result["prayed_title"] == "Sample title"
+    old = (end - 2000, end - 500, 2, 4)
+    new = (end - 500, 0, 2, 4)
+    history = struct.pack("<IB", end - 700, 81) + struct.pack("<IB", end - 800, 81)
+    for stamp, flag in [(end, 80), (end, 83), (end + 1, 81), (0, 81)]:
+        history += struct.pack("<IB", stamp, flag)
+    prayer = p.last_intention(history, now)
+    assert prayer == {"prayed_at": end - 700, "prayed_set": 2, "prayed_part": 4}
+    assert p.prayed_title(prayer, [new, old], ["Now", "Then"]) == "Then"
+    assert not p.prayed_title(prayer, [new], ["Now"])
+    assert not p.prayed_title(prayer, [old, old], ["One", "Two"])
+    assert not p.last_intention(None, now)
+    assert not p.last_intention(struct.pack("<IB", end, 80), now)
     client.write_gatt_char.assert_awaited_once_with(
         p.ENTRY, b"\x00\x00\xff\xff", response=True
     )
@@ -383,7 +396,7 @@ async def test_card_registration(tmp_path):
     await register_card(hass)
     await register_card(hass)
     (updated,) = resources.async_items()
-    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.1")
+    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.2")
 
 
 def test_prayer_state_and_completed():

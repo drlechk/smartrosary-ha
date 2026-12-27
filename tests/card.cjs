@@ -84,14 +84,33 @@ const words = {
     const original=demo.states['sensor.demo_0'];
     const setState=(last_sync)=>{card.hass={...demo,states:{...demo.states,'sensor.demo_0':{...original,attributes:{intention_title:title,smartrosary:{...original.attributes.smartrosary,last_sync}}}}}};
     setState('2026-12-27T18:25:00Z');
-    if(card.shadowRoot.querySelector('.intention').textContent!==title||card.shadowRoot.querySelector('.status').textContent.includes('#'))throw Error('Missing local title');
+    if(card.shadowRoot.querySelector('.intention').textContent.endsWith(title)===false||card.shadowRoot.querySelector('.status').textContent.includes('#'))throw Error('Missing local title');
     setState('2026-12-26T18:25:00Z');
     if(!card.shadowRoot.querySelector('.intention').hidden||card.shadowRoot.querySelector('.intention').textContent)throw Error('Stale title');
+    const history={...original.attributes.smartrosary,prayed_at:Date.parse('2026-12-26T23:15:00Z')/1000};
+    const show=prayed_title=>card.hass={...demo,language:'de',config:{time_zone:'Europe/Berlin'},states:{'sensor.demo_0':{...original,attributes:{intention_title:title,prayed_title,smartrosary:history}}}};
+    show('Test <img>');
+    const row=card.shadowRoot.querySelector('.prayed');
+    if(row.hidden||!row.textContent.includes('00:15')||!row.textContent.includes('27.12.2026')||!row.textContent.includes('Test <img>')||row.textContent.includes(title))throw Error('Prayer date, time or title');
+    show(null);
+    if(!row.textContent.includes('nicht eindeutig')||row.textContent.includes('Test'))throw Error('Incorrect prayer attribution');
+    card.hass=demo;
+    if(!row.hidden||row.textContent)throw Error('Stale history');
+    for(const view of ['overview','week','intentions','compact']){
+      card.setConfig({entity:'sensor.demo_0',view});
+      show('Local');
+      const visible=s=>card.shadowRoot.querySelector(s).getBoundingClientRect().height>0;
+      if(visible('.week')!==['overview','week'].includes(view)||visible('.prayed')!==['overview','intentions'].includes(view)||visible('.totals')!==(view==='overview'))throw Error(view);
+      if(!visible('.prayed')&&card.shadowRoot.querySelector('.prayed').textContent)throw Error('Hidden title in DOM');
+    }
     const editor=C.getConfigElement();
     editor.hass=demo;
     editor.setConfig(C.getStubConfig(demo));
     let choice;
     editor.addEventListener('config-changed',e=>choice=e.detail.config.entity);
+    editor.view.value='week';
+    editor.view.dispatchEvent(new Event('change'));
+    if(editor.config.view!=='week')throw Error('View');
     editor.select.selectedIndex=2;
     editor.select.dispatchEvent(new Event('change'));
     return [card.shadowRoot.querySelectorAll('img').length,choice,document.body.scrollWidth,editor.select.options[2].text,window.customCards[0].type];

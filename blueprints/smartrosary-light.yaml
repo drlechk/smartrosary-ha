@@ -1,0 +1,84 @@
+blueprint:
+  name: Smart Rosary · Licht zum Gebet
+  description: Beim Abruf einen aktiven Gebetsabschnitt oder ein neu abgeschlossenes Gesätz erkennen. Kurze Abschnitte zwischen zwei Abrufen können fehlen.
+  domain: automation
+  source_url: https://github.com/drlechk/smartrosary-ha/blob/main/blueprints/smartrosary-light.yaml
+  input:
+    rosary:
+      name: Smart Rosary · Letzter Abruf / Last sync
+      selector:
+        entity:
+          filter:
+            - integration: smartrosary
+              domain: sensor
+              device_class: timestamp
+    when:
+      name: Zeitpunkt
+      default: active
+      selector:
+        select:
+          options:
+            - {label: "Beim ersten Erkennen des aktiven Gebets", value: active}
+            - {label: "Nach einem neu erfassten Gesätz", value: completed}
+    group:
+      name: Geheimnisse
+      default: luminous
+      selector:
+        select:
+          options:
+            - {label: "Freudenreich · Joyful", value: joyful}
+            - {label: "Lichtreich · Luminous", value: luminous}
+            - {label: "Schmerzhaft · Sorrowful", value: sorrowful}
+            - {label: "Glorreich · Glorious", value: glorious}
+    part:
+      name: Gesätz (0 für alle)
+      default: 0
+      selector:
+        number: {min: 0, max: 5, step: 1, mode: slider}
+    lamp:
+      name: Dimmbare Beleuchtung
+      selector:
+        entity:
+          filter:
+            - domain: light
+    level:
+      name: Helligkeit
+      default: 35
+      selector:
+        number: {min: 1, max: 100, step: 1, unit_of_measurement: "%"}
+mode: single
+triggers:
+  - trigger: state
+    entity_id: !input rosary
+    to: null
+variables:
+  group: !input group
+  part: !input part
+  timing: !input when
+conditions:
+  - condition: template
+    value_template: >-
+      {% set before = trigger.from_state %}
+      {% set after = trigger.to_state %}
+      {% set old = before.attributes.get('smartrosary', {}) if before else {} %}
+      {% set new = after.attributes.get('smartrosary', {}) if after else {} %}
+      {% set sync = as_timestamp(after.state, 0) if after else 0 %}
+      {% set last = as_timestamp(before.state, 0) if before else 0 %}
+      {% if not before or new.get('sync') != 'saved' or not 0 <= as_timestamp(now()) - sync < 120 or sync <= last %}
+        false
+      {% elif timing == 'active' %}
+        {{ new.get('active_mystery') == group and (part == 0 or new.get('active_part') == part)
+           and (old.get('active_mystery') != group or (part != 0 and old.get('active_part') != part)) }}
+      {% else %}
+        {% set done = new.get('completed_decade') or {} %}
+        {% set prior = old.get('completed_decade') or {} %}
+        {% set stamp = done.get('at', 0) %}
+        {{ done.get('group') == group and (part == 0 or done.get('part') == part)
+           and stamp > prior.get('at', 0) and 0 <= sync - stamp <= 180 }}
+      {% endif %}
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: !input lamp
+    data:
+      brightness_pct: !input level

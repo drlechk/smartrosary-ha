@@ -69,3 +69,73 @@ async def test_reminder(tmp_path):
         )
     assert [s for s, _ in calls] == ["create", "dismiss"]
     assert calls[0][1]["message"] == variables["pending"]
+
+
+@pytest.mark.asyncio
+async def test_lighting_and_battery(tmp_path):
+    from homeassistant.core import State
+    from homeassistant.helpers.template import Template
+
+    hass = HomeAssistant(str(tmp_path))
+
+    def example(name, inputs):
+        path = Path(__file__).parents[1] / f"blueprints/smartrosary-{name}.yaml"
+        blueprint = Blueprint(
+            yaml.load_yaml(str(path)),
+            schema=BLUEPRINT_SCHEMA,
+            expected_domain="automation",
+        )
+        config = BlueprintInputs(
+            blueprint, {"use_blueprint": {"path": str(path), "input": inputs}}
+        ).async_substitute()
+        PLATFORM_SCHEMA(config)
+        return config
+
+    battery = example("battery", {"battery": "sensor.battery"})
+    assert battery["triggers"][0]["below"] == 20
+    sensor = "sensor.last_sync"
+    light = example("light", {"rosary": sensor, "lamp": "light.hall"})
+    assert light["actions"][0]["target"]["entity_id"] == "light.hall"
+    assert light["actions"][0]["data"]["brightness_pct"] == 35
+    template = Template(light["conditions"][0]["value_template"], hass)
+    now = dt.utcnow()
+
+    def check(new, old=None, delay=0, **override):
+        def sample(data, age):
+            return State(
+                sensor,
+                (now - timedelta(seconds=age)).isoformat(),
+                {"smartrosary": data},
+            )
+
+        trig = {
+            "from_state": sample(old or {}, delay + 60),
+            "to_state": sample({"sync": "saved", **new}, delay),
+        }
+        value = template.async_render(
+            {**light["variables"], **override, "trigger": trig}, parse_result=False
+        )
+        return value.strip().lower() == "true"
+
+    active = {"active_mystery": "luminous", "active_part": 3}
+    assert check(active) and check(active, part=3)
+    assert (
+        not check(active, part=1)
+        and not check(active, active)
+        and not check(active, delay=300)
+    )
+    assert not check({"active_mystery": "idle"}) and not check({})
+    assert check(active, {"active_mystery": "luminous", "active_part": 2}, part=3)
+    done = {
+        "completed_decade": {
+            "at": int(now.timestamp()) - 10,
+            "group": "luminous",
+            "part": 4,
+        }
+    }
+    assert check(done, timing="completed", part=4)
+    assert not check(done, done, timing="completed") and not check(
+        done, timing="completed", part=3
+    )
+    done["completed_decade"]["at"] -= 3600
+    assert not check(done, timing="completed")

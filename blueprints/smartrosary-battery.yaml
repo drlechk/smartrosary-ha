@@ -1,0 +1,35 @@
+blueprint:
+  name: Smart Rosary · Akku laden
+  description: Einmalige Meldung beim Unterschreiten der gewählten Schwelle.
+  domain: automation
+  source_url: https://github.com/drlechk/smartrosary-ha/blob/main/blueprints/smartrosary-battery.yaml
+  input:
+    battery:
+      name: Smart Rosary · Akku / Battery
+      selector:
+        entity:
+          filter:
+            - integration: smartrosary
+              domain: sensor
+              device_class: battery
+    threshold:
+      name: Unter
+      default: 20
+      selector:
+        number: {min: 5, max: 90, step: 5, unit_of_measurement: "%"}
+    message:
+      name: Nachricht
+      default: Bitte lade deinen Smart Rosary auf.
+      selector:
+        text: {}
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: !input battery
+    below: !input threshold
+actions:
+  - action: persistent_notification.create
+    data:
+      title: "{{ trigger.to_state.name }} · {{ trigger.to_state.state }} %"
+      message: !input message
+      notification_id: "smartrosary_battery_{{ trigger.entity_id.split('.')[1] }}"
