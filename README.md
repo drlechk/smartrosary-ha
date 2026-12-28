@@ -16,6 +16,8 @@ https://github.com/drlechk/smartrosary-ha
 
 [**Karten und Automationen**](https://drlechk.github.io/smartrosary-ha/de.html#examples) · Licht beim Gebet, Erinnerung um 20 Uhr und Akkuwarnung unter 20 %
 
+Tippe auf einen Tag, um die gebeteten Geheimnisse zu sehen. Die Farbe zeigt die Gruppe, der Farbton das Gesätz. Schraffierte Abschnitte markieren Gebete mit Anliegen. Nach dem Update erscheinen die Farben beim nächsten erfolgreichen Verlaufsabruf.
+
 Im Karteneditor kannst du zwischen Übersicht, Wochenverlauf, Anliegen und Kompakt wählen. Die Karte trennt das aktuelle Anliegen vom letzten markierten Gebet. Datum und Uhrzeit stammen aus dem Verlauf. Der Titel ist ein Hinweis aus dem heutigen Datenbestand des Zeitplans und wird nur bei genau einem passenden Eintrag angezeigt. Der Rosary erlaubt nur eine Bluetooth-Verbindung. Ein Abruf kann die Verbindung der App kurz verzögern. Für längere Sitzungen wähle unter Konfigurieren 0 Minuten.
 
 Die Karte zeigt den Titel des aktiven Anliegens und den Stand des letzten Abrufs. Wer die Entität sehen kann, sieht auch den Titel.
@@ -33,6 +35,8 @@ Wähle **Letzter Abruf** und z. B. 20 Uhr. Home Assistant meldet, wenn heute Dat
 ## English
 
 [**Cards and automations**](https://drlechk.github.io/smartrosary-ha/en.html#examples) · Prayer light, 8 pm reminder and low battery alert below 20%
+
+Tap a day to see which mysteries you prayed. The color identifies the group and the shade identifies the decade. Stripes mark prayers with an intention. After updating, the colors appear at the next successful history sync.
 
 In the editor choose Overview, Weekly history, Intentions or Compact. The current intention is separate from the last marked prayer. The date and time come from history. A suggested title appears only for one matching entry in the currently stored schedule. The rosary supports one Bluetooth connection. A read may briefly delay the app. For longer sessions set the interval to 0.
 
@@ -52,6 +56,8 @@ Select **Last sync** and a time such as 20:00. Home Assistant reports missing da
 
 [**Karty i automatyzacje**](https://drlechk.github.io/smartrosary-ha/pl.html#examples) · Światło podczas modlitwy, przypomnienie o 20:00 i alert baterii poniżej 20%
 
+Dotknij dnia, aby zobaczyć odmówione tajemnice. Kolor oznacza część różańca, a odcień dziesiątkę. Kreskowanie oznacza modlitwę w intencji. Po aktualizacji kolory pojawią się po kolejnym udanym odczycie historii.
+
 Wybierz Przegląd, Tydzień, Intencje lub Kompaktowy. Karta oddziela bieżącą intencję od ostatniej oznaczonej modlitwy. Data i godzina pochodzą z historii. Tytuł jest sugerowany tylko przy jednym dopasowaniu w zapisanym planie. Możliwe jest jedno połączenie Bluetooth. Odczyt może na chwilę opóźnić połączenie aplikacji. Przy dłuższych sesjach ustaw 0 minut.
 
 Karta pokazuje tytuł aktywnej intencji i ostatni stan. Tytuł widzą osoby mające dostęp do encji.
@@ -69,6 +75,8 @@ Wybierz **Ostatni odczyt** i np. 20:00. Home Assistant powiadomi o braku odczytu
 ## Français
 
 [**Cartes et automatisations**](https://drlechk.github.io/smartrosary-ha/fr.html#examples) · Lumière pendant la prière, rappel à 20 h et alerte sous 20 % de batterie
+
+Touchez un jour pour voir les mystères priés. La couleur indique le groupe et la nuance la dizaine. Les hachures signalent une intention. Après la mise à jour, les couleurs apparaîtront à la prochaine synchronisation de l’historique.
 
 Choisis Aperçu, Semaine, Intentions ou Compacte. La carte distingue l’intention actuelle de la dernière prière marquée. L’historique fournit la date et l’heure. Un titre est proposé uniquement en cas de correspondance unique dans le calendrier enregistré. Une seule connexion Bluetooth est possible. La lecture peut brièvement retarder l’application. Pour une longue session, choisis 0 minute.
 
@@ -88,6 +96,8 @@ Choisissez **Dernier relevé** et par exemple 20 h. Home Assistant signale une a
 
 [**Tarjetas y automatizaciones**](https://drlechk.github.io/smartrosary-ha/es.html#examples) · Luz al rezar, recordatorio a las 20:00 y aviso de batería por debajo del 20 %
 
+Toca un día para ver los misterios rezados. El color indica el grupo y el tono la decena. Las rayas señalan las oraciones con intención. Tras actualizar, los colores aparecerán cuando se sincronice el historial.
+
 Elige Resumen, Semana, Intenciones o Compacta. La intención actual se muestra separada de la última oración marcada. La fecha y hora proceden del historial. Solo se sugiere un título si hay una única coincidencia en el calendario almacenado. Solo hay una conexión Bluetooth. Una lectura puede retrasar la app. Para sesiones largas elige 0 minutos.
 
 La tarjeta muestra el título de la intención activa y el último estado. Quien tenga acceso a la entidad podrá leer el título.
@@ -105,6 +115,8 @@ Selecciona **Última lectura** y por ejemplo las 20:00. Home Assistant avisa si 
 ## Português
 
 [**Cartões e automações**](https://drlechk.github.io/smartrosary-ha/pt.html#examples) · Luz durante a oração, lembrete às 20:00 e aviso de bateria abaixo de 20%
+
+Toca num dia para veres os mistérios rezados. A cor indica o grupo e o tom a dezena. As riscas assinalam as orações com intenção. Após a atualização, as cores surgem na próxima sincronização do histórico.
 
 Escolhe Resumo, Semana, Intenções ou Compacta. A intenção atual é distinta da última oração marcada. A data e a hora vêm do histórico. Só é sugerido um título quando o calendário guardado tem uma única correspondência. Só há uma ligação Bluetooth. Uma leitura pode atrasar brevemente a aplicação. Para sessões longas escolhe 0 minutos.
 
@@ -124,8 +136,8 @@ Seleciona **Última leitura** e por exemplo as 20:00. O Home Assistant avisa se 
 
 On Home Assistant 2026.12, use Settings → Marketplace for the custom repository. This is a community custom integration with a bundled Lovelace card. For manual installation copy `custom_components/smartrosary` into the corresponding Home Assistant config directory and restart. The card registers automatically as `custom:smartrosary-card`. Its entity is the timestamp sensor with a `smartrosary` attribute. The other sensors remain available to native cards and automations.
 
-Pairing requires physical approval. A random grant is stored in the config entry. Subsequent connections only check the existing grant. Removing an entry deletes the stored snapshot. Revoke its pairing slot on the rosary too. The integration does not reset counters or write settings. Individual history records are reduced in memory to daily counts in the Home Assistant time zone. The schedule reader uses the read cursor and skips descriptions. The local snapshot keeps the current and last matching titles. Both separate title attributes are excluded from recording. Anyone with access to this entity can see the title. Public screenshots omit that attribute. History entries have no stable intention ID, and edits made after prayer can affect attribution. A successful read confirms a transfer, not a particular power-on time. Compact or older firmware may omit fields. A total can differ from the history chart because the chart counts entries, including individual decades. The last successful sync time identifies the snapshot. Radio dropouts and another client holding the device can resemble a power cycle.
+Pairing requires physical approval. A random grant is stored in the config entry. Subsequent connections only check the existing grant. Removing an entry deletes the stored snapshot. Revoke its pairing slot on the rosary too. The integration does not reset counters or write settings. Individual history records are reduced in memory to daily counts in the Home Assistant time zone. The separate week_segments attribute contains only daily counts by mystery, decade and intention flag. It is excluded from recording. A complete chaplet uses the height of five decades. The schedule reader uses the read cursor and skips descriptions. The local snapshot keeps the current and last matching titles. Both separate title attributes are excluded from recording. Anyone with access to this entity can see the title. Public screenshots omit that attribute. History entries have no stable intention ID, and edits made after prayer can affect attribution. A successful read confirms a transfer, not a particular power-on time. Compact or older firmware may omit fields. A total can differ from the history chart because the chart counts entries, including individual decades. The last successful sync time identifies the snapshot. Radio dropouts and another client holding the device can resemble a power cycle.
 
 Prayer history is personal. Share dashboards only with the household members who agreed to share their data. Protect Home Assistant backups and the recorder database. The example uses simulated data. Firmware 2.20 was observed synchronizing on a real device with 0.1.0. The scheduler, minute interval and retained pairing were also verified with firmware 2.20 after a Core restart. The blueprint defaults to German. Its three messages can be customized during import. Each rosary needs its own automation. The reminder reports the saved state, including when a later prayer has not synced yet.
 
-Run `python -m pip install -r requirements-test.txt` under Python 3.14 and `python -m pytest -q`. For the card install Playwright for Node and Chromium and run `node tests/card.cjs`. Smart Rosary branding and code follow the [project license](LICENSE). Home Assistant and its [logo](https://github.com/home-assistant/assets/tree/master/logo) belong to the Open Home Foundation.
+Run `python -m pip install -r requirements-test.txt` under Python 3.14 and `python -m pytest -q`. From a sibling checkout of Dashboard and smartrosary-language, run `node scripts/sync-history.mjs --check` to verify the bundled colors and mystery names. Omit `--check` to refresh them. For the card install Playwright for Node and Chromium and run `node tests/card.cjs`. Smart Rosary branding and code follow the [project license](LICENSE). Home Assistant and its [logo](https://github.com/home-assistant/assets/tree/master/logo) belong to the Open Home Foundation.

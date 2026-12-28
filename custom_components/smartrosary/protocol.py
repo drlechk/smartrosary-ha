@@ -129,6 +129,8 @@ async def history(client):
 
 def summarize(payload, now):
     """Use the same calendar as the Dashboard. Keep no individual events."""
+    dates = [now.date() - timedelta(days=i) for i in reversed(range(7))]
+    segments = {date: Counter() for date in dates}
     days = Counter()
     latest = 0
     decade = {}
@@ -139,7 +141,16 @@ def summarize(payload, now):
         mystery, part = flags >> 5, (flags >> 2) & 7
         if 1 <= mystery <= 4 and 1 <= part <= 5 and timestamp >= decade.get("at", 0):
             decade = {"at": timestamp, "group": SETS[mystery - 1], "part": part}
-        days[datetime.fromtimestamp(timestamp, now.tzinfo).date()] += 1
+        date = datetime.fromtimestamp(timestamp, now.tzinfo).date()
+        days[date] += 1
+        if date in segments:
+            # Dashboard history treats part zero as a whole prayer. Keep unknown
+            # records neutral and never infer an intention title from this flag.
+            if part == 0:
+                mystery = 6 if mystery == 6 else 5
+            elif mystery > 4 or part > 5:
+                mystery, part = 7, 0
+            segments[date][(bool(flags & 1), mystery, part)] += 1
     today = now.date()
     day = today if today in days else today - timedelta(days=1)
     streak = 0
@@ -147,9 +158,17 @@ def summarize(payload, now):
         streak += 1
         day -= timedelta(days=1)
     return {
-        "week": {
-            str(today - timedelta(days=i)): days[today - timedelta(days=i)]
-            for i in reversed(range(7))
+        "week": {str(date): days[date] for date in dates},
+        # Bottom to top, matching the Dashboard's firmware stack order.
+        "week_segments": {
+            str(date): [
+                [kind, part, marked, counts[marked, kind, part]]
+                for marked, kind, part in sorted(
+                    counts, key=lambda key: (key[0], -key[1], -key[2])
+                )
+            ]
+            for date, counts in segments.items()
+            if counts
         },
         "streak": streak,
         "last_prayer": latest or None,

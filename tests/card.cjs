@@ -37,6 +37,7 @@ const words = {
    'section small{display:block;color:var(--secondary-text-color);margin-top:5px}section i{background:#318bd825;color:#60c8fa;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}section:nth-child(2n) i{background:#fbbf2430;color:#ffbf46}section svg{width:26px;fill:currentColor}smartrosary-card{min-width:0}'
   ].join('')});
   for (const [lang,copy] of Object.entries(words)) for(const theme of ['dark','light']){
+    await page.mouse.move(0,0);
     await page.evaluate(({lang,copy,theme,logo})=>{
       const body=document.body;
       body.className=theme;
@@ -48,11 +49,16 @@ const words = {
       for (const [i,name] of ['Maria','Thomas','Anna','Luca'].entries()){
         const entity='sensor.demo_'+i;
         const week=Object.fromEntries(weeks[i].map((n,j)=>['2026-12-'+(21+j),n]));
+        const week_segments=Object.fromEntries(Object.entries(week).map(([date,n],day)=>{
+          const kind=1+(day+i)%4;
+          const rows=Array.from({length:n},(_,k)=>[k<5?kind:kind%4+1,1+k%5,day===2&&k===1,1]);
+          return [date,rows.sort(([a,b,c],[d,e,f])=>c-f||d-a||e-b)];
+        }));
         const rosaries=[126,94,58,37][i],decades=5*rosaries+i;
         hass.entities[entity]={device_id:name};
         hass.devices[name]={name:'Smart Rosary',name_by_user:name};
         const smartrosary={active_slot:i+1,intention_status:i===1?'unconfirmed':'matched',rosaries,decades,beads:decades*10+rosaries*3,fwVersion:'2.20',week,soc:[86,72,93,64][i],sync:'saved',last_sync:'2026-12-27T18:2'+i+':00Z'};
-        states[entity]={entity_id:entity,attributes:{friendly_name:name,smartrosary}};
+        states[entity]={entity_id:entity,attributes:{friendly_name:name,smartrosary,week_segments}};
         const card=new Card();
         card.setConfig({entity});
         document.querySelector('article').append(card);
@@ -72,6 +78,25 @@ const words = {
     assert.equal(await page.locator('smartrosary-card .column').count(),28);
     assert.ok(await page.evaluate(()=>document.body.scrollHeight<=700 && document.body.scrollWidth<=1258));
     if(out)await page.screenshot({path:path.join(out,lang+'-'+theme+'.png')});
+    const first=page.locator('smartrosary-card').first();
+    assert.equal(await first.locator('.stack i').count(),35);
+    assert.equal(await first.locator('.stack i.marked').count(),1);
+    await first.locator('.column').nth(2).click();
+    assert.equal(await first.locator('.day-detail span').count(),3);
+    await first.locator('.column').nth(2).press('Enter');
+    assert.ok(await first.locator('.day-detail').isHidden());
+    if(out){
+      await page.mouse.move(0,0);
+      const solo=first;
+      await solo.evaluate(card=>{
+        document.body.replaceChildren(card);
+        document.body.style.background='transparent';
+        card.style.width='520px';
+        card.style.zoom=4/3;
+        card.setConfig({entity:'sensor.demo_0',name:'Smart Rosary'});
+      });
+      await solo.screenshot({path:path.join(out,'card-'+lang+'-'+theme+'.png'),omitBackground:true});
+    }
   }
   await page.setViewportSize({width:320,height:540});
   const result=await page.evaluate(()=>{
@@ -124,6 +149,29 @@ const words = {
     return [card.shadowRoot.querySelectorAll('img').length,choice,document.body.scrollWidth,editor.select.options[2].text,window.customCards[0].type];
   });
   assert.deepEqual(result,[1,'sensor.demo_2',320,'Anna','smartrosary-card']);
+  await page.evaluate(()=>{
+    const card=document.querySelector('smartrosary-card');
+    const entity='sensor.demo_0';
+    card.setConfig({entity,view:'week'});
+    const update=(week_segments,week={'2026-12-21':5,'2026-12-22':1,'2026-12-23':0})=>{
+      card.hass={...demo,language:'de',states:{[entity]:{entity_id:entity,attributes:{smartrosary:{week},week_segments}}}};
+    };
+    const q=selector=>card.shadowRoot.querySelector(selector);
+    update({'2026-12-21':[[1,5,false,1],[1,4,false,1],[1,3,false,1],[1,2,false,1],[1,1,true,1]],'2026-12-22':[[6,0,false,1]]});
+    if(q('.stack').offsetHeight!==q('.stack .peace').offsetHeight)throw Error('Whole prayer weight');
+    if(q('.stack i').style.backgroundColor!=='rgb(48, 95, 150)'||!q('.legend').textContent.includes('Freudenreiche'))throw Error('Dashboard palette');
+    q('.column').click();
+    if(!q('.day-detail').textContent.includes('Verkündigung · Mit Anliegen'))throw Error('Missing mystery');
+    if(document.body.scrollWidth>320)throw Error('Narrow card');
+    update({'2026-12-21':[[1,2,true,5]]});
+    if(!q('.day-detail').textContent.includes('Heimsuchung · Mit Anliegen × 5'))throw Error('Duplicate count');
+    update({'2026-12-21':[[4,1,true,2]]});
+    if(q('.stack i')||!q('.legend').hidden)throw Error('Mismatched snapshot');
+    update();
+    if(q('.stack i')||q('.week').hidden)throw Error('Old snapshot');
+    update(null,{});
+    if(!q('.week').hidden||!q('.day-detail').hidden)throw Error('History unavailable');
+  });
   assert.deepEqual(errors,[]);
   console.log('Six locales, two themes, four cards and device selection passed.');
  } finally {await browser.close();}

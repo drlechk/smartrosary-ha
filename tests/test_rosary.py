@@ -396,7 +396,7 @@ async def test_card_registration(tmp_path):
     await register_card(hass)
     await register_card(hass)
     (updated,) = resources.async_items()
-    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.3")
+    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.4")
 
 
 def test_prayer_state_and_completed():
@@ -427,3 +427,39 @@ def test_prayer_state_and_completed():
         "group": "luminous",
         "part": 4,
     }
+
+
+def test_week_segments_local_days_weights_and_order():
+    from zoneinfo import ZoneInfo
+
+    now = datetime(2026, 12, 28, 12, tzinfo=ZoneInfo("Europe/Berlin"))
+    midnight = int(now.replace(hour=0).timestamp())
+    rows = [
+        (midnight, 1, 1, 0), (midnight, 1, 1, 0), (midnight, 2, 5, 1),
+        (midnight, 4, 3, 0), (midnight, 5, 0, 0), (midnight, 6, 0, 0),
+        (midnight - 1, 3, 2, 1), (midnight - 1, 0, 3, 0),
+        (midnight - 1, 7, 7, 1), (midnight - 1, 6, 0, 2),
+        (midnight - 6 * 86400, 2, 1, 0), (midnight - 6 * 86400 - 1, 1, 1, 0),
+        (int(now.timestamp()) + 1, 3, 3, 0),
+    ]
+    payload = b"".join(
+        struct.pack("<IB", stamp, kind << 5 | part << 2 | flag)
+        for stamp, kind, part, flag in rows
+    )
+    report = p.summarize(payload, now)
+    assert report["week_segments"] == {
+        "2026-12-28": [
+            [6, 0, False, 1], [5, 0, False, 1], [4, 3, False, 1],
+            [1, 1, False, 2], [2, 5, True, 1],
+        ],
+        "2026-12-27": [[0, 3, False, 1], [7, 0, True, 1], [3, 2, True, 1]],
+        "2026-12-22": [[2, 1, False, 1]],
+    }
+    for day, total in report["week"].items():
+        assert sum(part[3] for part in report["week_segments"].get(day, [])) == total
+    assert p.summarize(b"", now)["week_segments"] == {}
+    entity = SimpleNamespace(key="last_sync", coordinator=SimpleNamespace(data=report))
+    attrs = sensor.RosarySensor.extra_state_attributes.fget(entity)
+    assert "week_segments" in sensor.RosarySensor._unrecorded_attributes
+    assert "week_segments" not in attrs["smartrosary"]
+    assert attrs["week_segments"] == report["week_segments"]
