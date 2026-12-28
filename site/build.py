@@ -18,7 +18,7 @@ LANGS = {
 COPY = {
     "de": [
         "Dein Gebetsverlauf zu Hause",
-        "Verbinde deinen Rosenkranz per Bluetooth mit Home Assistant. Jedes Familienmitglied kann eine eigene Karte mit sieben Tagen Gebetsverlauf, Akkustand und dem aktuellen Anliegen einrichten.",
+        "Verbinde deinen digitalen Rosenkranz per Bluetooth mit Home Assistant. Eine Karte pro Person zeigt den Gebetsverlauf der letzten sieben Tage, den Akkustand und das aktuelle Anliegen.",
         "Einrichten",
         "Öffne in Home Assistant ab 2026.12 den Marketplace. Füge das GitHub-Repository als benutzerdefinierte Integration hinzu, installiere Smart Rosary und starte Home Assistant neu.",
         "Öffne Geräte & Dienste → Integration hinzufügen → Smart Rosary. Schalte den Rosary ein und bestätige die Kopplung am Gerät. Ein Bluetooth-Adapter oder Proxy mit aktiven Verbindungen ist erforderlich.",
@@ -39,7 +39,7 @@ COPY = {
     ],
     "en": [
         "Your prayer history at home",
-        "Connect your rosary to Home Assistant over Bluetooth. Give each family member a card with seven days of prayer history, battery level and the active intention.",
+        "Connect your digital rosary to Home Assistant over Bluetooth. Give each family member a card with seven days of prayer history, battery level and the active intention.",
         "Setup",
         "Open Marketplace in Home Assistant 2026.12 or later. Add the GitHub repository as a custom integration, install Smart Rosary and restart Home Assistant.",
         "Open Devices & services → Add integration → Smart Rosary. Turn on the rosary and confirm pairing on the device. Use a Bluetooth adapter or proxy supporting active connections.",
@@ -60,7 +60,7 @@ COPY = {
     ],
     "pl": [
         "Historia modlitwy w domu",
-        "Połącz różaniec z Home Assistant przez Bluetooth. Każdy domownik może mieć kartę z historią siedmiu dni, stanem baterii i bieżącą intencją.",
+        "Połącz różaniec elektroniczny z Home Assistant przez Bluetooth. Każdy domownik może mieć kartę z historią siedmiu dni, stanem baterii i bieżącą intencją.",
         "Konfiguracja",
         "W Home Assistant od wersji 2026.12 otwórz Marketplace. Dodaj repozytorium GitHub jako integrację niestandardową, zainstaluj Smart Rosary i uruchom Home Assistant ponownie.",
         "Otwórz Urządzenia i usługi → Dodaj integrację → Smart Rosary. Włącz różaniec i zatwierdź parowanie na urządzeniu. Potrzebny jest adapter lub proxy Bluetooth obsługujące aktywne połączenia.",
@@ -81,7 +81,7 @@ COPY = {
     ],
     "fr": [
         "Votre historique de prière à la maison",
-        "Connectez votre chapelet à Home Assistant en Bluetooth. Chaque membre de la famille peut afficher sept jours de prière, la batterie et son intention sur une carte.",
+        "Connectez votre chapelet électronique à Home Assistant en Bluetooth. Chaque membre de la famille peut afficher sept jours de prière, la batterie et son intention sur une carte.",
         "Installation",
         "Dans Home Assistant 2026.12 ou ultérieur, ouvrez Marketplace. Ajoutez le dépôt GitHub comme intégration personnalisée, installez Smart Rosary et redémarrez Home Assistant.",
         "Ouvrez Appareils et services → Ajouter une intégration → Smart Rosary. Allumez le chapelet et confirmez le jumelage sur l’appareil. Un adaptateur ou proxy Bluetooth acceptant les connexions actives est nécessaire.",
@@ -102,7 +102,7 @@ COPY = {
     ],
     "es": [
         "Tu historial de oración en casa",
-        "Conecta el rosario a Home Assistant por Bluetooth. Cada persona puede tener su tarjeta con siete días de oración, batería e intención activa.",
+        "Conecta el rosario electrónico a Home Assistant por Bluetooth. Cada persona puede tener su tarjeta con siete días de oración, batería e intención activa.",
         "Instalación",
         "En Home Assistant 2026.12 o posterior abre Marketplace. Añade el repositorio de GitHub como integración personalizada, instala Smart Rosary y reinicia Home Assistant.",
         "Abre Dispositivos y servicios → Añadir integración → Smart Rosary. Enciende el rosario y confirma el enlace en el dispositivo. Usa un adaptador o proxy Bluetooth con conexiones activas.",
@@ -123,7 +123,7 @@ COPY = {
     ],
     "pt": [
         "O teu histórico de oração em casa",
-        "Liga o terço ao Home Assistant por Bluetooth. Cada pessoa pode ter um cartão com sete dias de oração, bateria e intenção ativa.",
+        "Liga o terço eletrónico ao Home Assistant por Bluetooth. Cada pessoa pode ter um cartão com sete dias de oração, bateria e intenção ativa.",
         "Instalação",
         "No Home Assistant 2026.12 ou posterior abre o Marketplace. Adiciona o repositório GitHub como integração personalizada, instala o Smart Rosary e reinicia o Home Assistant.",
         "Abre Dispositivos e serviços → Adicionar integração → Smart Rosary. Liga o terço e confirma o emparelhamento no dispositivo. Usa um adaptador ou proxy Bluetooth com ligações ativas.",
