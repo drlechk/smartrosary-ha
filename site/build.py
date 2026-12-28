@@ -15,6 +15,14 @@ LANGS = {
     "es": "Español",
     "pt": "Português",
 }
+KEYWORDS = {
+    "en": "Digital Rosary, Electronic Rosary, Electric Rosary, Smart Rosary",
+    "de": "Digitaler Rosenkranz, Elektronischer Rosenkranz, Elektrischer Rosenkranz, Smarter Rosenkranz, Intelligenter Rosenkranz, Smart Rosary",
+    "pl": "Różaniec cyfrowy, Różaniec elektroniczny, Różaniec elektryczny, Różaniec inteligentny, Smart Rosary",
+    "fr": "Chapelet numérique, Chapelet électronique, Chapelet électrique, Chapelet intelligent, Smart Rosary",
+    "es": "Rosario digital, Rosario electrónico, Rosario eléctrico, Rosario inteligente, Smart Rosary",
+    "pt": "Terço digital, Terço eletrónico, Terço elétrico, Terço inteligente, Smart Rosary",
+}
 COPY = {
     "de": [
         "Dein Gebetsverlauf zu Hause",
@@ -279,6 +287,7 @@ def render(lang):
 <link rel="canonical" href="{base}{lang}.html">
 {alternates}<link rel="alternate" hreflang="x-default" href="{base}">
 <title>{ui[0]}</title><link rel="icon" href="assets/favicon.svg">
+<meta name="keywords" content="{KEYWORDS[lang]}">
 <meta name="description" content="{c[1]}"><link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="style.css"><script src="smartrosary-card.js" defer></script><script src="page.js" defer></script></head>
 <body><header class="sr-mast"><a class="sr-home" aria-label="Smart Rosary" href="../smartrosary/{lang}.html"><img width="39" height="39" src="assets/favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Smart Home</span></span></a><div class="lang"><button id="sr-mode" aria-label="{c[18]}">◐</button><select class="sr-language" aria-label="{ui[9]}">{options}</select></div></header>
 <main><div class="card">
