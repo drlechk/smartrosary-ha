@@ -34,6 +34,11 @@ class Rosary(DataUpdateCoordinator[dict]):
 
     async def restore(self):
         saved = await self.store.async_load() or {}
+        # Legacy snapshots can contain an unverified boot-time zero. Keep
+        # verified empty batteries across restarts without changing entity IDs.
+        confirmed = saved.pop("_zero_confirmed", False)
+        if saved.get("soc") == 0 and not confirmed:
+            saved.pop("soc")
         self.async_set_updated_data({**saved, "sync": "waiting"})
 
     @callback
@@ -112,7 +117,10 @@ class Rosary(DataUpdateCoordinator[dict]):
                 raise BadData
             snapshot = await exchange(device, bytes.fromhex(self.entry.data["token"]))
             snapshot["last_sync"] = utcnow().isoformat()
-            await self.store.async_save(snapshot)
+            stored = snapshot
+            if snapshot.get("soc") == 0:
+                stored = {**snapshot, "_zero_confirmed": True}
+            await self.store.async_save(stored)
             self.read = True
             self.async_set_updated_data({**snapshot, "sync": "saved"})
         except Denied:

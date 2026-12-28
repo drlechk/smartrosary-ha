@@ -16,6 +16,8 @@ https://github.com/drlechk/smartrosary-ha
 
 [**Karten und Automationen**](https://drlechk.github.io/smartrosary-ha/de.html#examples) · Licht beim Gebet, Erinnerung um 20 Uhr und Akkuwarnung unter 20 %
 
+Meldet der Rosary beim ersten Lesen 0 %, prüft die Integration den Wert in derselben Verbindung. Ohne Bestätigung bleibt der Akkustand unbekannt.
+
 Tippe auf einen Tag, um die gebeteten Geheimnisse zu sehen. Die Farbe zeigt die Gruppe, der Farbton das Gesätz. Schraffierte Abschnitte markieren Gebete mit Anliegen. Nach dem Update erscheinen die Farben beim nächsten erfolgreichen Verlaufsabruf.
 
 Im Karteneditor kannst du zwischen Übersicht, Wochenverlauf, Anliegen und Kompakt wählen. Die Karte trennt das aktuelle Anliegen vom letzten markierten Gebet. Datum und Uhrzeit stammen aus dem Verlauf. Der Titel ist ein Hinweis aus dem heutigen Datenbestand des Zeitplans und wird nur bei genau einem passenden Eintrag angezeigt. Der Rosary erlaubt nur eine Bluetooth-Verbindung. Ein Abruf kann die Verbindung der App kurz verzögern. Für längere Sitzungen wähle unter Konfigurieren 0 Minuten.
@@ -35,6 +37,8 @@ Wähle **Letzter Abruf** und z. B. 20 Uhr. Home Assistant meldet, wenn heute Dat
 ## English
 
 [**Cards and automations**](https://drlechk.github.io/smartrosary-ha/en.html#examples) · Prayer light, 8 pm reminder and low battery alert below 20%
+
+If the first reading is 0%, the integration checks it again on the same connection. Without confirmation, the battery level stays unknown.
 
 Tap a day to see which mysteries you prayed. The color identifies the group and the shade identifies the decade. Stripes mark prayers with an intention. After updating, the colors appear at the next successful history sync.
 
@@ -56,6 +60,8 @@ Select **Last sync** and a time such as 20:00. Home Assistant reports missing da
 
 [**Karty i automatyzacje**](https://drlechk.github.io/smartrosary-ha/pl.html#examples) · Światło podczas modlitwy, przypomnienie o 20:00 i alert baterii poniżej 20%
 
+Jeśli pierwszy odczyt wynosi 0%, integracja sprawdza go ponownie w tym samym połączeniu. Bez potwierdzenia poziom baterii pozostaje nieznany.
+
 Dotknij dnia, aby zobaczyć odmówione tajemnice. Kolor oznacza część różańca, a odcień dziesiątkę. Kreskowanie oznacza modlitwę w intencji. Po aktualizacji kolory pojawią się po kolejnym udanym odczycie historii.
 
 Wybierz Przegląd, Tydzień, Intencje lub Kompaktowy. Karta oddziela bieżącą intencję od ostatniej oznaczonej modlitwy. Data i godzina pochodzą z historii. Tytuł jest sugerowany tylko przy jednym dopasowaniu w zapisanym planie. Możliwe jest jedno połączenie Bluetooth. Odczyt może na chwilę opóźnić połączenie aplikacji. Przy dłuższych sesjach ustaw 0 minut.
@@ -75,6 +81,8 @@ Wybierz **Ostatni odczyt** i np. 20:00. Home Assistant powiadomi o braku odczytu
 ## Français
 
 [**Cartes et automatisations**](https://drlechk.github.io/smartrosary-ha/fr.html#examples) · Lumière pendant la prière, rappel à 20 h et alerte sous 20 % de batterie
+
+Si la première mesure indique 0 %, l’intégration vérifie à nouveau la valeur sur la même connexion. Sans confirmation, le niveau de batterie reste inconnu.
 
 Touchez un jour pour voir les mystères priés. La couleur indique le groupe et la nuance la dizaine. Les hachures signalent une intention. Après la mise à jour, les couleurs apparaîtront à la prochaine synchronisation de l’historique.
 
@@ -96,6 +104,8 @@ Choisissez **Dernier relevé** et par exemple 20 h. Home Assistant signale une a
 
 [**Tarjetas y automatizaciones**](https://drlechk.github.io/smartrosary-ha/es.html#examples) · Luz al rezar, recordatorio a las 20:00 y aviso de batería por debajo del 20 %
 
+Si la primera lectura indica un 0 %, la integración vuelve a comprobarla en la misma conexión. Sin confirmación, el nivel de batería queda como desconocido.
+
 Toca un día para ver los misterios rezados. El color indica el grupo y el tono la decena. Las rayas señalan las oraciones con intención. Tras actualizar, los colores aparecerán cuando se sincronice el historial.
 
 Elige Resumen, Semana, Intenciones o Compacta. La intención actual se muestra separada de la última oración marcada. La fecha y hora proceden del historial. Solo se sugiere un título si hay una única coincidencia en el calendario almacenado. Solo hay una conexión Bluetooth. Una lectura puede retrasar la app. Para sesiones largas elige 0 minutos.
@@ -115,6 +125,8 @@ Selecciona **Última lectura** y por ejemplo las 20:00. Home Assistant avisa si 
 ## Português
 
 [**Cartões e automações**](https://drlechk.github.io/smartrosary-ha/pt.html#examples) · Luz durante a oração, lembrete às 20:00 e aviso de bateria abaixo de 20%
+
+Se a primeira leitura indicar 0 %, a integração volta a verificar o valor na mesma ligação. Sem confirmação, o nível da bateria fica desconhecido.
 
 Toca num dia para veres os mistérios rezados. A cor indica o grupo e o tom a dezena. As riscas assinalam as orações com intenção. Após a atualização, as cores surgem na próxima sincronização do histórico.
 

@@ -171,6 +171,12 @@ const words = {
     if(q('.stack i')||q('.week').hidden)throw Error('Old snapshot');
     update(null,{});
     if(!q('.week').hidden||!q('.day-detail').hidden)throw Error('History unavailable');
+    for(const soc of [100,undefined,0,17]){
+      card.hass={...demo,language:'de',states:{[entity]:{entity_id:entity,attributes:{smartrosary:{soc}}}}};
+      const hidden=!q('.battery').getBoundingClientRect().width;
+      if(hidden!==(soc==null))throw Error('Unknown battery must stay hidden');
+      if(!hidden && q('.battery span:last-child').textContent!==soc+' %')throw Error('Confirmed battery value');
+    }
   });
   assert.deepEqual(errors,[]);
   console.log('Six locales, two themes, four cards and device selection passed.');

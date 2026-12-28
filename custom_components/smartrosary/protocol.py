@@ -404,7 +404,46 @@ def prayer_state(reply):
     }
 
 
-async def collect(client):
+# lv_battery starts at zero and the firmware samples it every 1000 ms.
+# Let history and scheduler transfers cover as much of this interval as possible.
+BATTERY_SETTLE = 1.25
+
+
+async def confirm_battery(client, data, sampled_at, from_status, deadline):
+    """Check a provisional zero before publishing the snapshot, on the same link."""
+    data.pop("soc")
+    clock = asyncio.get_running_loop().time
+    ready = sampled_at + BATTERY_SETTLE
+    # Reserve time for returning the rest of the snapshot within the session limit.
+    end = max(clock(), ready) + 2.5
+    if deadline is not None:
+        end = min(end, deadline - 0.1)
+    if end <= max(clock(), ready) or not client.is_connected:
+        return
+    try:
+        async with asyncio.timeout_at(end):
+            if (wait := ready - clock()) > 0:
+                await asyncio.sleep(wait)
+            if not client.is_connected:
+                return
+            fresh = (
+                await command(client, "device.status.get")
+                if from_status
+                else await read_json(client, STATS)
+            )
+    except (BleakError, TimeoutError, OSError, BadData):
+        # A failed check means unknown, never an empty battery. Preserve the
+        # other readings. Cancellation and revoked access must still propagate.
+        return
+    level = fresh.get("soc")
+    if type(level) is int and 0 <= level <= 100:
+        data["soc"] = level
+        for key in ("charging", "powered"):
+            if type(fresh.get(key)) is bool:
+                data[key] = fresh[key]
+
+
+async def collect(client, *, deadline=None):
     settings = await read_json(client, SETTINGS)
     stats = await read_json(client, STATS)
     parts = (
@@ -413,6 +452,7 @@ async def collect(client):
         else {}
     )
     status = await command(client, "device.status.get")
+    sampled_at = asyncio.get_running_loop().time()
     sd = await command(client, "sd.get") if status.get("sd") == 1 else {}
     data = snapshot(settings, stats, parts, status, sd)
     try:
@@ -439,6 +479,8 @@ async def collect(client):
                 data.update(await read_schedule(client, records, dt_util.now()))
         except (BleakError, TimeoutError, BadData):
             pass
+    if data.get("soc") == 0:
+        await confirm_battery(client, data, sampled_at, "soc" in status, deadline)
     return data
 
 
@@ -449,10 +491,10 @@ async def exchange(device, token, *, pairing=False):
             BleakClient, device, "Smart Rosary", max_attempts=2
         )
     try:
-        async with asyncio.timeout(35):
+        async with asyncio.timeout(35) as session:
             await authorize(client, token, pairing)
             if not pairing:
-                return await collect(client)
+                return await collect(client, deadline=session.when())
     finally:
         async with asyncio.timeout(6):
             await client.disconnect()
