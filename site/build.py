@@ -184,14 +184,68 @@ DETAILS = {
 }
 
 
+# Language-specific page controls and short summaries of the published releases.
+UI = {
+    "de": ["Smart Rosary für Home Assistant", "Installation", "Koppeln", "Karte hinzufügen", "Zurück", "Weiter", "Vorschau schließen", "Versionsverlauf", "Version", "Sprache"],
+    "en": ["Smart Rosary for Home Assistant", "Installation", "Pairing", "Add a card", "Previous", "Next", "Close preview", "Version history", "Version", "Language"],
+    "pl": ["Smart Rosary dla Home Assistant", "Instalacja", "Parowanie", "Dodaj kartę", "Wstecz", "Dalej", "Zamknij podgląd", "Historia wersji", "Wersja", "Język"],
+    "fr": ["Smart Rosary pour Home Assistant", "Installation", "Association", "Ajouter une carte", "Précédent", "Suivant", "Fermer l’aperçu", "Historique des versions", "Version", "Langue"],
+    "es": ["Smart Rosary para Home Assistant", "Instalación", "Vinculación", "Añadir tarjeta", "Anterior", "Siguiente", "Cerrar vista previa", "Historial de versiones", "Versión", "Idioma"],
+    "pt": ["Smart Rosary para Home Assistant", "Instalação", "Emparelhamento", "Adicionar cartão", "Anterior", "Seguinte", "Fechar pré-visualização", "Histórico de versões", "Versão", "Idioma"],
+}
+RELEASES = {
+    "0.2.5": {
+        "de": "Meldet der Akku beim Start 0 %, prüft die Integration den Wert noch in derselben Bluetooth-Verbindung. Ohne Bestätigung bleibt der Akkustand unbekannt.",
+        "en": "If the battery reads 0% on startup, the integration checks again over the same Bluetooth connection. Without confirmation, the level stays unknown.",
+        "pl": "Jeśli po włączeniu poziom baterii wynosi 0%, integracja sprawdza go ponownie w tym samym połączeniu Bluetooth. Bez potwierdzenia poziom pozostaje nieznany.",
+        "fr": "Si la batterie indique 0 % au démarrage, l’intégration vérifie à nouveau la valeur sur la même connexion Bluetooth. Sans confirmation, le niveau reste inconnu.",
+        "es": "Si al encender el dispositivo la batería indica un 0 %, la integración vuelve a comprobarlo en la misma conexión Bluetooth. Sin confirmación, el nivel queda como desconocido.",
+        "pt": "Se a bateria indicar 0 % ao ligar, a integração volta a verificar o valor na mesma ligação Bluetooth. Sem confirmação, o nível fica desconhecido.",
+    },
+    "0.2.4": {
+        "de": "Die Wochenansicht zeigt die gebeteten Geheimnisse als farbige Stapel. Tippe auf einen Tag, um die einzelnen Gesätze zu sehen.",
+        "en": "The weekly chart shows the mysteries you prayed in colored stacks. Tap a day to see its individual decades.",
+        "pl": "Wykres tygodniowy pokazuje odmówione tajemnice w kolorowych słupkach. Dotknij dnia, aby zobaczyć poszczególne dziesiątki.",
+        "fr": "Les barres colorées de la semaine montrent les mystères priés. Touche un jour pour voir chaque dizaine.",
+        "es": "Las barras de colores de la semana muestran los misterios rezados. Toca un día para consultar cada decena.",
+        "pt": "As barras coloridas da semana mostram os mistérios rezados. Toca num dia para veres cada dezena.",
+    },
+}
+
+
+def setup_steps(steps, titles):
+    icons = [
+        '<img src="assets/logo.svg" width="24" height="24" alt="">',
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 11-6 5V2l6 5L5 18"/></svg>',
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M11 10v11"/></svg>',
+    ]
+    return "".join(
+        f'<li><h3>{icon}{title}</h3><p>{step}</p></li>'
+        for icon, title, step in zip(icons, titles, steps)
+    )
+
+
+def history(lang, ui):
+    options = "".join(f'<option value="v{v}">v{v}</option>' for v in RELEASES)
+    notes = "".join(
+        f'<p id="v{v}"{"" if i == 0 else " hidden"}>{escape(entry[lang])}</p>'
+        for i, (v, entry) in enumerate(RELEASES.items())
+    )
+    return f"""<section class="card" id="history"><h2>{ui[7]}</h2>
+<label>{ui[8]}<select id="changelogVersion">{options}</select></label>
+<div aria-live="polite">{notes}</div></section>"""
+
+
 def render(lang):
+    ui = UI[lang]
     c = [escape(text) for text in COPY[lang]]
     more = [escape(text) for text in DETAILS[lang]]
     options = "".join(
         f'<option value="{k}"{" selected" if lang == k else ""} title="{v}">{k.upper()}</option>'
         for k, v in LANGS.items()
     )
-    steps = "".join(f"<li>{step}</li>" for step in c[3:6])
+    steps = setup_steps(c[3:6], ui[1:4])
+    images = []
     examples = []
     for i, slug in enumerate(["light", "reminder", "battery"]):
         path = f"blueprints/smartrosary-{slug}.yaml"
@@ -201,24 +255,41 @@ def render(lang):
             "https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url="
             + quote(url, safe="")
         )
+        src = f"assets/{lang}-light-{slug}.webp"
+        # Reserve space for lazy images so incoming blueprint links stay in view.
+        width, height = 1479, {"light": 1429, "reminder": 1116, "battery": 715}[slug]
+        images.append(
+            f'<a class="example" href="{src}"><img src="{src}" width="{width}" height="{height}" loading="lazy" alt="Home Assistant · {c[7 + 2 * i]}"></a>'
+        )
         examples.append(
-            f'<article id="{slug}"><a class="example" href="assets/{lang}-light-{slug}.webp"><img src="assets/{lang}-light-{slug}.webp" loading="lazy" alt="Home Assistant · {c[7 + 2 * i]}"></a><b>0{i + 1}</b><h3>{c[7 + 2 * i]}</h3><p>{c[8 + 2 * i]}</p><a class="button" href="{link}">{c[13]} ↓</a> <a class="yaml" href="{url}">YAML ↗</a></article>'
+            f'<article id="{slug}"><h3>{c[7 + 2 * i]}</h3><p>{c[8 + 2 * i]}</p>'
+            f'<div class="links"><a class="btn primary" href="{link}">{c[13]} ↓</a>'
+            f'<a href="{url}">YAML ↗</a></div></article>'
         )
     version = json.loads(
         Path("custom_components/smartrosary/manifest.json").read_text()
     )["version"]
     return f"""<!doctype html>
 <html lang="{lang}" data-site="home-assistant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Rosary · Home Assistant</title><link rel="icon" href="assets/rosary.svg">
+<title>{ui[0]}</title><link rel="icon" href="assets/favicon.svg">
 <meta name="description" content="{c[1]}"><link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="style.css"><script src="smartrosary-card.js" defer></script><script src="page.js" defer></script></head>
-<body><header class="sr-mast"><a class="sr-home" aria-label="Smart Rosary" href="../smartrosary/{lang}.html"><img width="40" height="40" src="assets/favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Smart Home</span></span></a><div class="lang"><button id="sr-mode" aria-label="{c[18]}">◐</button><select class="sr-language" aria-label="Language">{options}</select></div></header>
-<main><div class="sky"><section><div><strong><img width="30" height="30" alt="" src="assets/logo.svg"> Home Assistant · v{version}</strong>
-<h1>{c[0]}</h1><p>{c[1]}</p><a class="button" href="#setup">{c[2]} ↓</a> <a href="#examples">{c[6]} ↓</a></div>
-<a id="preview" href="assets/{lang}-light.webp"><img src="assets/{lang}-light.webp" width="1887" height="1050" alt="{c[16]}"></a></section></div>
-<section id="setup"><h2>{c[2]}</h2><ol>{steps}</ol><a class="button" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=drlechk&amp;repository=smartrosary-ha&amp;category=integration">Marketplace · HACS ↗</a> <a href="{REPO}#{LANGS[lang].lower()}">{c[17]} ↗</a></section>
-<section id="views"><div><h2>{more[0]}</h2><p>{more[1]}</p><p>{more[2]}</p></div><div class="demo"><label>Demo · <select id="view"></select></label><smartrosary-card></smartrosary-card></div></section>
-<section id="examples"><h2>{c[6]}</h2><div class="cards">{"".join(examples)}</div></section>
-<section><h2>{c[14]}</h2><p>{c[15]}</p></section></main>
+<body><header class="sr-mast"><a class="sr-home" aria-label="Smart Rosary" href="../smartrosary/{lang}.html"><img width="39" height="39" src="assets/favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Smart Home</span></span></a><div class="lang"><button id="sr-mode" aria-label="{c[18]}">◐</button><select class="sr-language" aria-label="{ui[9]}">{options}</select></div></header>
+<main><div class="card">
+<div class="hero sr-sky"><h1>{ui[0]}</h1></div>
+<div class="sr-intro"><div><h2>{c[0]}</h2><p>{c[1]}</p>
+<div class="links"><a href="#setup">{c[2]} ↓</a><a href="#examples">{c[6]} ↓</a></div></div>
+<a id="preview" href="assets/{lang}-light.webp"><img src="assets/{lang}-light.webp" width="1887" height="1050" alt="{c[16]}"></a></div>
+<section id="setup"><h2>{c[2]} <a href="#history">v{version}</a></h2>
+<ol>{steps}</ol>
+<div class="links"><a class="btn primary" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=drlechk&amp;repository=smartrosary-ha&amp;category=integration">Marketplace · HACS ↗</a><a href="{REPO}#{LANGS[lang].lower()}">{c[17]} ↗</a></div></section>
+<section id="views"><div><h2>{more[0]}</h2><p>{more[1]}</p><p class="notice">{more[2]}</p></div><div class="demo"><label>Demo <select id="view"></select></label><smartrosary-card></smartrosary-card></div></section>
+<section id="examples" aria-labelledby="examples-title"><h2 id="examples-title">{c[6]}</h2>
+<div class="gallery">{"".join(images)}</div>
+<div class="controls" hidden><button id="prev" aria-label="{ui[4]}">←</button><output></output><button id="next" aria-label="{ui[5]}">→</button></div>
+<div aria-live="polite">{"".join(examples)}</div></section>
+<details><summary>{c[14]}</summary><p>{c[15]}</p></details></div>
+{history(lang, ui)}</main>
+<dialog aria-label="{c[0]}"><button aria-label="{ui[6]}">×</button><img alt=""></dialog>
 <footer><span>Smart Rosary · Home Assistant</span><a href="{REPO}">GitHub ↗</a></footer></body></html>"""
 
 

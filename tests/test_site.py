@@ -12,7 +12,14 @@ def test_site():
         assert 'id="views"' in html
         assert 'class="sr-mast"' in html and '<span>Smart Home</span>' in html
         assert 'id="view"' in html and 'id="sr-mode"' in html
-        assert "aspect-ratio:1600 / 520" in Path("site/style.css").read_text()
+        assert 'class="hero sr-sky"' in html
+        assert "aspect-ratio:1600 / 520" in Path("site/assets/base.css").read_text()
+        assert 'id="changelogVersion"' in html
+        assert 'id="prev"' in html and 'id="next"' in html
+        for version, notes in site["RELEASES"].items():
+            assert f'id="v{version}"' in html and notes[lang] in html
+        for slug in ("light", "battery", "reminder"):
+            assert f'<article id="{slug}">' in html
         for flavor in ("light", "dark"):
             for suffix in ("", "-light", "-reminder", "-battery"):
                 name = f"{lang}-{flavor}{suffix}.webp"
