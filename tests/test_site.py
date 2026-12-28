@@ -8,6 +8,11 @@ def test_site():
     assert len(site["LANGS"]) == 6
     for lang in site["LANGS"]:
         html = unquote(site["render"](lang))
+        base = "https://drlechk.github.io/smartrosary-ha/"
+        assert f'rel="canonical" href="{base}{lang}.html"' in html
+        for other in site["LANGS"]:
+            assert f'hreflang="{other}" href="{base}{other}.html"' in html
+        assert f'hreflang="x-default" href="{base}"' in html
         assert html.count("/blueprint_import/") == 3
         assert 'id="views"' in html
         assert 'class="sr-mast"' in html and '<span>Smart Home</span>' in html

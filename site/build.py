@@ -237,6 +237,11 @@ def history(lang, ui):
 
 
 def render(lang):
+    base = "https://drlechk.github.io/smartrosary-ha/"
+    alternates = "".join(
+        f'<link rel="alternate" hreflang="{code}" href="{base}{code}.html">'
+        for code in LANGS
+    )
     ui = UI[lang]
     c = [escape(text) for text in COPY[lang]]
     more = [escape(text) for text in DETAILS[lang]]
@@ -271,6 +276,8 @@ def render(lang):
     )["version"]
     return f"""<!doctype html>
 <html lang="{lang}" data-site="home-assistant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="{base}{lang}.html">
+{alternates}<link rel="alternate" hreflang="x-default" href="{base}">
 <title>{ui[0]}</title><link rel="icon" href="assets/favicon.svg">
 <meta name="description" content="{c[1]}"><link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="style.css"><script src="smartrosary-card.js" defer></script><script src="page.js" defer></script></head>
 <body><header class="sr-mast"><a class="sr-home" aria-label="Smart Rosary" href="../smartrosary/{lang}.html"><img width="39" height="39" src="assets/favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Smart Home</span></span></a><div class="lang"><button id="sr-mode" aria-label="{c[18]}">◐</button><select class="sr-language" aria-label="{ui[9]}">{options}</select></div></header>
