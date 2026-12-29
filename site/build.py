@@ -156,37 +156,37 @@ DETAILS = {
     "de": [
         "Karten und Automationen",
         "Im Karteneditor kannst du zwischen Übersicht, Wochenverlauf, Anliegen und Kompakt wählen. Die Karte trennt das aktuelle Anliegen vom letzten markierten Gebet. Datum und Uhrzeit stammen aus dem Verlauf. Der Titel ist ein Hinweis aus dem heutigen Datenbestand des Zeitplans und wird nur bei genau einem passenden Eintrag angezeigt. Tippe auf einen Tag, um die gebeteten Geheimnisse zu sehen. Die Farbe zeigt die Gruppe, der Farbton das Gesätz. Schraffierte Abschnitte markieren Gebete mit Anliegen. Nach dem Update erscheinen die Farben beim nächsten erfolgreichen Verlaufsabruf.",
-        "Der Rosary erlaubt nur eine Bluetooth-Verbindung. Ein Abruf kann die Verbindung der App kurz verzögern. Für längere Sitzungen wähle unter Konfigurieren 0 Minuten.",
+        "Auf einem Rosary mit eigenem Lesezugang für Home Assistant kannst du die App während eines Abrufs per Bluetooth verbinden und bei Bedarf WLAN einschalten. Aktualisiere dafür Firmware und Integration. Beim C3 und bei älterer Firmware warte das Ende des Abrufs ab.",
         "Licht beim Gebet, Erinnerung um 20 Uhr und Akkuwarnung unter 20 %",
     ],
     "en": [
         "Cards and automations",
         "In the editor choose Overview, Weekly history, Intentions or Compact. The current intention is separate from the last marked prayer. The date and time come from history. A suggested title appears only for one matching entry in the currently stored schedule. Tap a day to see which mysteries you prayed. The color identifies the group and the shade identifies the decade. Stripes mark prayers with an intention. After updating, the colors appear at the next successful history sync.",
-        "The rosary supports one Bluetooth connection. A read may briefly delay the app. For longer sessions set the interval to 0.",
+        "On a rosary with a dedicated Home Assistant reader, you can connect the app over Bluetooth during a read and optionally turn on Wi-Fi. Update both the firmware and the integration. On the C3 and older firmware, wait for the read to finish.",
         "Prayer light, 8 pm reminder and low battery alert below 20%",
     ],
     "es": [
         "Tarjetas y automatizaciones",
         "Elige Resumen, Semana, Intenciones o Compacta. La intención actual se muestra separada de la última oración marcada. La fecha y hora proceden del historial. Solo se sugiere un título si hay una única coincidencia en el calendario almacenado. Toca un día para ver los misterios rezados. El color indica el grupo y el tono la decena. Las rayas señalan las oraciones con intención. Tras actualizar, los colores aparecerán cuando se sincronice el historial.",
-        "Solo hay una conexión Bluetooth. Una lectura puede retrasar la app. Para sesiones largas elige 0 minutos.",
+        "Si el rosario tiene un canal de lectura para Home Assistant, puedes conectar la app por Bluetooth durante una lectura y activar el wifi si lo necesitas. Actualiza el firmware y la integración. Con el C3 o un firmware anterior, espera a que termine la lectura.",
         "Luz al rezar, recordatorio a las 20:00 y aviso de batería por debajo del 20 %",
     ],
     "fr": [
         "Cartes et automatisations",
         "Choisis Aperçu, Semaine, Intentions ou Compacte. La carte distingue l’intention actuelle de la dernière prière marquée. L’historique fournit la date et l’heure. Un titre est proposé uniquement en cas de correspondance unique dans le calendrier enregistré. Touchez un jour pour voir les mystères priés. La couleur indique le groupe et la nuance la dizaine. Les hachures signalent une intention. Après la mise à jour, les couleurs apparaîtront à la prochaine synchronisation de l’historique.",
-        "Une seule connexion Bluetooth est possible. La lecture peut brièvement retarder l’application. Pour une longue session, choisis 0 minute.",
+        "Si le chapelet dispose d’un canal de lecture dédié à Home Assistant, tu peux connecter l’application par Bluetooth pendant la lecture et activer le Wi-Fi si nécessaire. Mets à jour le micrologiciel et l’intégration. Sur le C3 et les anciens micrologiciels, attends la fin de la lecture.",
         "Lumière pendant la prière, rappel à 20 h et alerte sous 20 % de batterie",
     ],
     "pl": [
         "Karty i automatyzacje",
         "Wybierz Przegląd, Tydzień, Intencje lub Kompaktowy. Karta oddziela bieżącą intencję od ostatniej oznaczonej modlitwy. Data i godzina pochodzą z historii. Tytuł jest sugerowany tylko przy jednym dopasowaniu w zapisanym planie. Dotknij dnia, aby zobaczyć odmówione tajemnice. Kolor oznacza część różańca, a odcień dziesiątkę. Kreskowanie oznacza modlitwę w intencji. Po aktualizacji kolory pojawią się po kolejnym udanym odczycie historii.",
-        "Możliwe jest jedno połączenie Bluetooth. Odczyt może na chwilę opóźnić połączenie aplikacji. Przy dłuższych sesjach ustaw 0 minut.",
+        "Jeśli różaniec ma osobny kanał odczytu dla Home Assistant, podczas odczytu możesz połączyć aplikację przez Bluetooth i w razie potrzeby włączyć Wi-Fi. Zaktualizuj oprogramowanie różańca i integrację. W przypadku C3 i starszego oprogramowania poczekaj na zakończenie odczytu.",
         "Światło podczas modlitwy, przypomnienie o 20:00 i alert baterii poniżej 20%",
     ],
     "pt": [
         "Cartões e automações",
         "Escolhe Resumo, Semana, Intenções ou Compacta. A intenção atual é distinta da última oração marcada. A data e a hora vêm do histórico. Só é sugerido um título quando o calendário guardado tem uma única correspondência. Toca num dia para veres os mistérios rezados. A cor indica o grupo e o tom a dezena. As riscas assinalam as orações com intenção. Após a atualização, as cores surgem na próxima sincronização do histórico.",
-        "Só há uma ligação Bluetooth. Uma leitura pode atrasar brevemente a aplicação. Para sessões longas escolhe 0 minutos.",
+        "Se o rosário tiver um canal de leitura dedicado ao Home Assistant, podes ligar a aplicação por Bluetooth durante a leitura e ativar o Wi-Fi se precisares. Atualiza o firmware e a integração. No C3 e em versões anteriores do firmware, espera pelo fim da leitura.",
         "Luz durante a oração, lembrete às 20:00 e aviso de bateria abaixo de 20%",
     ],
 }
@@ -202,6 +202,14 @@ UI = {
     "pt": ["Smart Rosary para Home Assistant", "Instalação", "Emparelhamento", "Adicionar cartão", "Anterior", "Seguinte", "Fechar pré-visualização", "Histórico de versões", "Versão", "Idioma"],
 }
 RELEASES = {
+    "0.2.6": {
+        "de": "Ab Firmware 2.23 kannst du die App während eines Home-Assistant-Abrufs per Bluetooth verbinden und WLAN einschalten. Beim C3 bleibt es bei einer Verbindung.",
+        "en": "With firmware 2.23 or later, connect the app over Bluetooth and turn on Wi-Fi during a Home Assistant read. The C3 keeps one connection.",
+        "pl": "Od wersji 2.23 możesz połączyć aplikację przez Bluetooth i włączyć Wi-Fi, gdy Home Assistant odczytuje dane. Model C3 nadal obsługuje jedno połączenie.",
+        "fr": "Avec le micrologiciel 2.23 ou ultérieur, connecte l’application en Bluetooth et active le Wi-Fi pendant une lecture de Home Assistant. Le C3 conserve une seule connexion.",
+        "es": "Con el firmware 2.23 o posterior puedes conectar la aplicación por Bluetooth y activar el wifi mientras Home Assistant lee datos. El C3 mantiene una sola conexión.",
+        "pt": "Com o firmware 2.23 ou posterior, podes ligar a aplicação por Bluetooth e ativar o Wi-Fi durante uma leitura do Home Assistant. O C3 mantém uma única ligação."
+    },
     "0.2.5": {
         "de": "Meldet der Akku beim Start 0 %, prüft die Integration den Wert noch in derselben Bluetooth-Verbindung. Ohne Bestätigung bleibt der Akkustand unbekannt.",
         "en": "If the battery reads 0% on startup, the integration checks again over the same Bluetooth connection. Without confirmation, the level stays unknown.",

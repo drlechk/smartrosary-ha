@@ -14,6 +14,7 @@ def test_site():
             assert f'hreflang="{other}" href="{base}{other}.html"' in html
         assert f'hreflang="x-default" href="{base}"' in html
         assert html.count("/blueprint_import/") == 3
+        assert "Home Assistant" in site["DETAILS"][lang][2] and "C3" in html
         assert 'id="views"' in html
         assert 'class="sr-mast"' in html and '<span>Smart Home</span>' in html
         assert 'id="view"' in html and 'id="sr-mode"' in html

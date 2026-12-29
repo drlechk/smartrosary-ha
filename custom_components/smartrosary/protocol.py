@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 
 SERVICE = "12345678-1234-5678-1234-56789abcdef0"
 INFO = "b8a7a0e2-1a5d-4c1e-9d93-2c9e2b9e10"
+HOME_SERVICE, HOME_READ = INFO + "31", INFO + "32"
 SCHEDULE, ENTRY = INFO + "10", INFO + "11"
 PAIR, STATS, SETTINGS, PARTS, CTRL, UI = (
     INFO + x for x in ("fe", "01", "02", "03", "ff", "12")
@@ -60,8 +61,65 @@ async def authorize(client, token: bytes, pairing: bool):
         raise Denied
 
 
+class HomeReader:
+    """One read-only link. Never use the foreground characteristic cache or CCCDs."""
+
+    def __init__(self, client):
+        self.client = client
+        self.services = client.services
+
+    @property
+    def is_connected(self):
+        return self.client.is_connected
+
+    async def open(self, token):
+        if len(token) != 16 or not self.services.get_service(SERVICE):
+            raise Unsupported
+        await self.client.write_gatt_char(HOME_READ, bytes([5]) + token, response=True)
+        if await self.client.read_gatt_char(HOME_READ) != bytes([0xA1]):
+            raise Denied
+
+    async def query(self, opcode, argument=0):
+        await self.client.write_gatt_char(
+            HOME_READ, struct.pack("<BI", opcode, argument), response=True
+        )
+        async with asyncio.timeout(2):
+            while True:
+                data = await self.client.read_gatt_char(HOME_READ)
+                if data == bytes([0xA0]):
+                    raise Denied
+                if data == bytes([0]):
+                    await asyncio.sleep(0.015)
+                    continue
+                if not 2 <= len(data) <= 501 or data[0] != 0xA1:
+                    raise BadData
+                return data[1:]
+
+    async def records(self):
+        raw = await self.query(9)
+        if len(raw) != 4:
+            raise BadData
+        size = int.from_bytes(raw, "little")
+        if size % 5 or size > 512_000:
+            raise BadData
+        records = bytearray()
+        for offset in range(0, size, 500):
+            block = await self.query(10, offset)
+            required = min(500, size - offset)
+            if len(block) < required:
+                raise BadData
+            records.extend(block[:required])
+        return records
+
+
 async def read_json(client, characteristic):
-    raw = await client.read_gatt_char(characteristic)
+    if isinstance(client, HomeReader):
+        opcode = {SETTINGS: 1, STATS: 2, PARTS: 3, SCHEDULE: 7}[characteristic]
+        return decode_json(await client.query(opcode))
+    return decode_json(await client.read_gatt_char(characteristic))
+
+
+def decode_json(raw):
     try:
         data = json.loads(raw.split(b"\0", 1)[0])
     except (ValueError, UnicodeError) as err:
@@ -77,6 +135,9 @@ async def command(client, name):
     """Only request public status, never write preferences or touch input."""
     if name not in ("device.status.get", "sd.get", "state.get"):
         raise ValueError
+    if isinstance(client, HomeReader):
+        opcode = {"device.status.get": 4, "sd.get": 5, "state.get": 6}[name]
+        return decode_json(await client.query(opcode))
     if not all(client.services.get_characteristic(c) for c in (CTRL, UI)):
         return {}
     request = b"\x70" + json.dumps({"cmd": name}, separators=(",", ":")).encode()
@@ -94,6 +155,8 @@ async def command(client, name):
 
 async def history(client):
     """Read the fixed dashboard history file, with one outstanding request."""
+    if isinstance(client, HomeReader):
+        return await client.records()
     queue = asyncio.Queue(maxsize=4)
 
     def receive(kind, data):
@@ -366,10 +429,13 @@ async def read_schedule(client, records, now):
             raise BadData
         for index in range(total):
             # Read cursor only. Skip descriptions. Keep unrelated titles out of the snapshot.
-            await client.write_gatt_char(
-                ENTRY, struct.pack("<HH", index, 65535), response=True
-            )
-            data = await read_json(client, ENTRY)
+            if isinstance(client, HomeReader):
+                data = decode_json(await client.query(8, index))
+            else:
+                await client.write_gatt_char(
+                    ENTRY, struct.pack("<HH", index, 65535), response=True
+                )
+                data = await read_json(client, ENTRY)
             slot = tuple(count(data.get(k)) for k in ("start", "end", "set", "part"))
             if not data.get("present") or data.get("index") != index or None in slot:
                 raise BadData
@@ -492,6 +558,14 @@ async def exchange(device, token, *, pairing=False):
         )
     try:
         async with asyncio.timeout(35) as session:
+            if (
+                not pairing
+                and client.services.get_service(HOME_SERVICE)
+                and client.services.get_characteristic(HOME_READ)
+            ):
+                reader = HomeReader(client)
+                await reader.open(token)
+                return await collect(reader, deadline=session.when())
             await authorize(client, token, pairing)
             if not pairing:
                 return await collect(client, deadline=session.when())

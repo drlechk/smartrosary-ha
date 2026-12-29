@@ -43,7 +43,7 @@ class Radio:
         self.ready = 1
 
     def get_characteristic(self, char):
-        return True
+        return char not in (p.HOME_SERVICE, p.HOME_READ)
 
     get_service = get_characteristic
 
@@ -396,7 +396,7 @@ async def test_card_registration(tmp_path):
     await register_card(hass)
     await register_card(hass)
     (updated,) = resources.async_items()
-    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.5")
+    assert updated["id"] == item["id"] and updated["url"].endswith("?v=0.2.6")
 
 
 def test_prayer_state_and_completed():
@@ -435,11 +435,18 @@ def test_week_segments_local_days_weights_and_order():
     now = datetime(2026, 12, 28, 12, tzinfo=ZoneInfo("Europe/Berlin"))
     midnight = int(now.replace(hour=0).timestamp())
     rows = [
-        (midnight, 1, 1, 0), (midnight, 1, 1, 0), (midnight, 2, 5, 1),
-        (midnight, 4, 3, 0), (midnight, 5, 0, 0), (midnight, 6, 0, 0),
-        (midnight - 1, 3, 2, 1), (midnight - 1, 0, 3, 0),
-        (midnight - 1, 7, 7, 1), (midnight - 1, 6, 0, 2),
-        (midnight - 6 * 86400, 2, 1, 0), (midnight - 6 * 86400 - 1, 1, 1, 0),
+        (midnight, 1, 1, 0),
+        (midnight, 1, 1, 0),
+        (midnight, 2, 5, 1),
+        (midnight, 4, 3, 0),
+        (midnight, 5, 0, 0),
+        (midnight, 6, 0, 0),
+        (midnight - 1, 3, 2, 1),
+        (midnight - 1, 0, 3, 0),
+        (midnight - 1, 7, 7, 1),
+        (midnight - 1, 6, 0, 2),
+        (midnight - 6 * 86400, 2, 1, 0),
+        (midnight - 6 * 86400 - 1, 1, 1, 0),
         (int(now.timestamp()) + 1, 3, 3, 0),
     ]
     payload = b"".join(
@@ -449,8 +456,11 @@ def test_week_segments_local_days_weights_and_order():
     report = p.summarize(payload, now)
     assert report["week_segments"] == {
         "2026-12-28": [
-            [6, 0, False, 1], [5, 0, False, 1], [4, 3, False, 1],
-            [1, 1, False, 2], [2, 5, True, 1],
+            [6, 0, False, 1],
+            [5, 0, False, 1],
+            [4, 3, False, 1],
+            [1, 1, False, 2],
+            [2, 5, True, 1],
         ],
         "2026-12-27": [[0, 3, False, 1], [7, 0, True, 1], [3, 2, True, 1]],
         "2026-12-22": [[2, 1, False, 1]],
@@ -463,3 +473,96 @@ def test_week_segments_local_days_weights_and_order():
     assert "week_segments" in sensor.RosarySensor._unrecorded_attributes
     assert "week_segments" not in attrs["smartrosary"]
     assert attrs["week_segments"] == report["week_segments"]
+
+
+class ParallelRadio(Radio):
+    def get_characteristic(self, char):
+        return True
+
+    get_service = get_characteristic
+
+    def __init__(self):
+        super().__init__()
+        self.records *= 111
+        self.pending = False
+        self.revoke = False
+        self.queries = []
+        self.packets[p.SCHEDULE] = {"auto": True, "count": 1, "present": True}
+
+    async def write_gatt_char(self, c, data, response):
+        if c == p.PAIR:
+            return await super().write_gatt_char(c, data, response)
+        assert c == p.HOME_READ and response
+        if len(data) == 17:
+            assert data[0] == 5
+            self.reply = bytes([self.code])
+            return
+        opcode, arg = struct.unpack("<BI", data)
+        self.queries.append((opcode, arg))
+        if opcode == 9:
+            body = struct.pack("<I", len(self.records))
+        elif opcode == 10:
+            body = self.records[arg : arg + 500]
+        else:
+            body = json.dumps(
+                {
+                    1: self.packets[p.SETTINGS],
+                    2: self.packets[p.STATS],
+                    3: self.packets[p.PARTS],
+                    4: {"soc": 76, "sd": 1},
+                    5: {"ready": 1, "total": 24000, "free": 8000},
+                    6: {"state": {"flags": {"session_active": False}}},
+                    7: self.packets[p.SCHEDULE],
+                    8: {
+                        "index": arg,
+                        "present": True,
+                        "start": 1,
+                        "end": 2,
+                        "set": 1,
+                        "part": 1,
+                    },
+                }[opcode]
+            ).encode()
+        self.pending = True
+        self.reply = bytes([0xA1]) + body
+
+    async def read_gatt_char(self, c):
+        assert c == p.HOME_READ
+        if self.pending:
+            self.pending = False
+            return bytes([0])
+        if self.revoke and self.queries:
+            return bytes([0xA0])
+        return self.reply
+
+
+@pytest.mark.asyncio
+async def test_parallel_reader(monkeypatch):
+    radio = ParallelRadio()
+    monkeypatch.setattr(p, "establish_connection", AsyncMock(return_value=radio))
+    result = await p.exchange(None, bytes(16))
+    assert result["soc"] == 76 and result["sd_free"] == 8000
+    assert result["active_mystery"] == "idle"
+    assert (10, 500) in radio.queries and (8, 0) in radio.queries
+    assert not radio.writes and not radio.notifiers and not radio.is_connected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("revoke", [True, False])
+async def test_parallel_denied_never_falls_back(monkeypatch, revoke):
+    radio = ParallelRadio()
+    radio.revoke = revoke
+    if not revoke:
+        radio.code = 0xA0
+    monkeypatch.setattr(p, "establish_connection", AsyncMock(return_value=radio))
+    with pytest.raises(p.Denied):
+        await p.exchange(None, bytes(16))
+    assert not radio.writes and not radio.notifiers and not radio.is_connected
+
+
+@pytest.mark.asyncio
+async def test_parallel_pairing_still_needs_regular_consent(monkeypatch):
+    radio = ParallelRadio()
+    monkeypatch.setattr(p, "establish_connection", AsyncMock(return_value=radio))
+    await p.exchange(None, bytes(16), pairing=True)
+    assert radio.writes == [(p.PAIR, 1)] and not radio.queries
